@@ -1,1039 +1,1618 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MasterDNS Config Generator — SeyedZellollahi</title>
-<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+<title>MasterDNS Config Generator v2</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#38bdf8">
+<meta name="description" content="Professional MasterDnsVPN client/server config generator — FA/EN/RU, 5 themes, live preview, resolver analyzer.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='8' y1='8' x2='56' y2='56'%3E%3Cstop stop-color='%2338BDF8'/%3E%3Cstop offset='1' stop-color='%23C084FC'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 3L56.25 17.5V46.5L32 61L7.75 46.5V17.5L32 3Z' stroke='url(%23g)' stroke-width='3' fill='none'/%3E%3Ccircle cx='32' cy='32' r='6' fill='url(%23g)'/%3E%3C/svg%3E">
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<script defer src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 <style>
-  /* ========== THEME VARIABLES ========== */
-  :root {
-    --font: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;
-    --mono: 'Fira Code', 'Cascadia Code', Consolas, monospace;
-    --radius-sm: 10px;
-    --radius-md: 14px;
-    --radius-lg: 20px;
-    --radius-xl: 28px;
-    --transition: 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-  }
+/* ========== THEME SYSTEM ========== */
+:root{--font:'Vazirmatn','Segoe UI',Tahoma,sans-serif;--mono:'Fira Code',Consolas,monospace;
+--r-sm:10px;--r-md:14px;--r-lg:20px;--t:.3s cubic-bezier(.22,1,.36,1)}
 
-  /* Dark theme (default) */
-  html[data-theme="dark"] {
-    --bg-root: #050810;
-    --bg-card: rgba(15, 23, 42, 0.72);
-    --bg-input: rgba(2, 6, 23, 0.7);
-    --bg-pre: #020617;
-    --border-glass: rgba(56, 189, 248, 0.12);
-    --border-input: rgba(148, 163, 184, 0.12);
-    --border-focus: rgba(56, 189, 248, 0.55);
-    --text-main: #e2e8f0;
-    --text-dim: #7b8ea3;
-    --text-faint: #4a5c6e;
-    --accent-1: #38bdf8;
-    --accent-2: #818cf8;
-    --accent-3: #c084fc;
-    --accent-glow: rgba(56, 189, 248, 0.25);
-    --danger: #f87171;
-    --success: #34d399;
-    --warning: #fbbf24;
-    --shadow-card: 0 8px 40px rgba(0, 0, 0, 0.55);
-    --orb-opacity: 0.18;
-    --scroll-thumb: rgba(56, 189, 248, 0.2);
-  }
+html[data-theme="dark"]{--bg:#050810;--card:rgba(15,23,42,.72);--input:rgba(2,6,23,.7);--pre:#020617;
+--bd:rgba(56,189,248,.12);--bd-in:rgba(148,163,184,.12);--bd-foc:rgba(56,189,248,.55);
+--tx:#e2e8f0;--tx-d:#7b8ea3;--tx-f:#4a5c6e;--a1:#38bdf8;--a2:#818cf8;--a3:#c084fc;
+--ok:#34d399;--warn:#fbbf24;--err:#f87171;--shadow:0 8px 40px rgba(0,0,0,.55);--orb:.18;--thumb:rgba(56,189,248,.2)}
 
-  /* Light theme */
-  html[data-theme="light"] {
-    --bg-root: #f1f5f9;
-    --bg-card: rgba(255, 255, 255, 0.82);
-    --bg-input: #ffffff;
-    --bg-pre: #0f172a;
-    --border-glass: rgba(56, 189, 248, 0.18);
-    --border-input: rgba(100, 116, 139, 0.22);
-    --border-focus: rgba(56, 189, 248, 0.7);
-    --text-main: #0f172a;
-    --text-dim: #475569;
-    --text-faint: #94a3b8;
-    --accent-1: #0284c7;
-    --accent-2: #6366f1;
-    --accent-3: #a855f7;
-    --accent-glow: rgba(2, 132, 199, 0.2);
-    --danger: #dc2626;
-    --success: #059669;
-    --warning: #d97706;
-    --shadow-card: 0 8px 40px rgba(15, 23, 42, 0.08);
-    --orb-opacity: 0.12;
-    --scroll-thumb: rgba(2, 132, 199, 0.25);
-  }
+html[data-theme="light"]{--bg:#f1f5f9;--card:rgba(255,255,255,.85);--input:#fff;--pre:#0f172a;
+--bd:rgba(56,189,248,.18);--bd-in:rgba(100,116,139,.22);--bd-foc:rgba(56,189,248,.7);
+--tx:#0f172a;--tx-d:#475569;--tx-f:#94a3b8;--a1:#0284c7;--a2:#6366f1;--a3:#a855f7;
+--ok:#059669;--warn:#d97706;--err:#dc2626;--shadow:0 8px 40px rgba(15,23,42,.08);--orb:.12;--thumb:rgba(2,132,199,.25)}
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+html[data-theme="cyber"]{--bg:#0a0014;--card:rgba(20,0,40,.75);--input:rgba(10,0,25,.8);--pre:#05000f;
+--bd:rgba(255,0,255,.18);--bd-in:rgba(255,0,255,.2);--bd-foc:rgba(0,255,200,.7);
+--tx:#e0d0ff;--tx-d:#a080d0;--tx-f:#604080;--a1:#00ffc8;--a2:#ff00ff;--a3:#ffe000;
+--ok:#00ff88;--warn:#ffcc00;--err:#ff3355;--shadow:0 8px 40px rgba(255,0,255,.15);--orb:.25;--thumb:rgba(0,255,200,.3)}
 
-  body {
-    font-family: var(--font);
-    background: var(--bg-root);
-    color: var(--text-main);
-    min-height: 100vh;
-    line-height: 1.65;
-    overflow-x: hidden;
-    transition: background var(--transition), color var(--transition);
-  }
+html[data-theme="solar"]{--bg:#1a0e05;--card:rgba(40,22,8,.8);--input:rgba(25,12,3,.85);--pre:#0d0600;
+--bd:rgba(255,180,50,.15);--bd-in:rgba(255,180,50,.18);--bd-foc:rgba(255,200,80,.6);
+--tx:#ffe8c0;--tx-d:#c0a070;--tx-f:#806040;--a1:#ffb030;--a2:#ff7040;--a3:#ffd060;
+--ok:#88dd44;--warn:#ffcc00;--err:#ff5544;--shadow:0 8px 40px rgba(255,150,50,.1);--orb:.2;--thumb:rgba(255,180,50,.3)}
 
-  /* ========== AMBIENT ORBS ========== */
-  .bg-orbs { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-  .bg-orbs::before, .bg-orbs::after {
-    content: ''; position: absolute; border-radius: 50%; filter: blur(120px);
-    opacity: var(--orb-opacity); transition: opacity var(--transition);
-  }
-  .bg-orbs::before {
-    width: 700px; height: 700px;
-    background: radial-gradient(circle, var(--accent-1), transparent 70%);
-    top: -200px; right: -150px; animation: floatOrb1 18s ease-in-out infinite;
-  }
-  .bg-orbs::after {
-    width: 600px; height: 600px;
-    background: radial-gradient(circle, var(--accent-3), transparent 70%);
-    bottom: -180px; left: -120px; animation: floatOrb2 22s ease-in-out infinite;
-  }
-  @keyframes floatOrb1 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-60px,80px) scale(1.12)} }
-  @keyframes floatOrb2 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(70px,-60px) scale(1.08)} }
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--tx);min-height:100vh;line-height:1.65;
+overflow-x:hidden;transition:background var(--t),color var(--t)}
 
-  /* ========== LAYOUT ========== */
-  .app-shell { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 28px 24px 80px; }
+/* Orbs */
+.orbs{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.orbs::before,.orbs::after{content:'';position:absolute;border-radius:50%;filter:blur(120px);opacity:var(--orb);transition:opacity var(--t)}
+.orbs::before{width:700px;height:700px;background:radial-gradient(circle,var(--a1),transparent 70%);top:-200px;right:-150px;animation:o1 18s ease-in-out infinite}
+.orbs::after{width:600px;height:600px;background:radial-gradient(circle,var(--a3),transparent 70%);bottom:-180px;left:-120px;animation:o2 22s ease-in-out infinite}
+@keyframes o1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-60px,80px) scale(1.12)}}
+@keyframes o2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(70px,-60px) scale(1.08)}}
 
-  /* ========== TOP BAR (brand + lang + theme) ========== */
-  .topbar {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 16px; margin-bottom: 44px; flex-wrap: wrap;
-  }
-  .brand-lockup { display: flex; align-items: center; gap: 16px; }
-  .brand-logo { width: 56px; height: 56px; flex-shrink: 0; filter: drop-shadow(0 0 18px var(--accent-glow)); transition: transform var(--transition); }
-  .brand-lockup:hover .brand-logo { transform: rotate(-6deg) scale(1.06); }
-  .brand-text h1 {
-    font-size: 1.45rem; font-weight: 800; letter-spacing: -0.5px; line-height: 1.2;
-    background: linear-gradient(135deg, var(--accent-1), var(--accent-2), var(--accent-3));
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-  }
-  .brand-text p { font-size: 0.78rem; color: var(--text-dim); margin-top: 2px; }
+/* Layout */
+.shell{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:24px 20px 80px}
 
-  .topbar-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* Privacy banner */
+.privacy{display:flex;align-items:center;gap:8px;justify-content:center;background:linear-gradient(90deg,rgba(52,211,153,.12),rgba(56,189,248,.12));border:1px solid rgba(52,211,153,.25);
+border-radius:100px;padding:7px 18px;font-size:.76rem;color:var(--tx-d);margin-bottom:16px;text-align:center}
+.privacy svg{width:15px;height:15px;color:var(--ok);flex-shrink:0}
 
-  .ctrl-group {
-    display: inline-flex; align-items: center; gap: 2px;
-    background: var(--bg-card); border: 1px solid var(--border-glass);
-    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    border-radius: 100px; padding: 4px;
-  }
-  .ctrl-btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    gap: 6px; border: none; background: transparent; color: var(--text-dim);
-    font-family: var(--font); font-size: 0.78rem; font-weight: 600;
-    padding: 7px 14px; border-radius: 100px; cursor: pointer;
-    transition: all 0.2s ease; white-space: nowrap;
-  }
-  .ctrl-btn:hover { color: var(--text-main); background: rgba(148,163,184,0.08); }
-  .ctrl-btn.active { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: #050810; font-weight: 700; }
-  .ctrl-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+/* Topbar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:32px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.brand-logo{width:52px;height:52px;filter:drop-shadow(0 0 18px rgba(56,189,248,.35));transition:transform var(--t)}
+.brand:hover .brand-logo{transform:rotate(-6deg) scale(1.06)}
+.brand h1{font-size:1.3rem;font-weight:800;letter-spacing:-.5px;line-height:1.2;background:linear-gradient(135deg,var(--a1),var(--a2),var(--a3));
+-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.brand p{font-size:.76rem;color:var(--tx-d);margin-top:2px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 
-  /* ========== HERO ========== */
-  .hero { text-align: center; margin-bottom: 36px; padding: 0 12px; }
-  .hero h2 { font-size: 2rem; font-weight: 800; letter-spacing: -0.8px; line-height: 1.3; margin-bottom: 10px; }
-  .hero h2 span { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-  .hero p { color: var(--text-dim); font-size: 0.92rem; max-width: 640px; margin: 0 auto; }
+.seg{display:inline-flex;align-items:center;gap:2px;background:var(--card);border:1px solid var(--bd);
+backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:100px;padding:4px}
+.seg button{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:none;background:transparent;color:var(--tx-d);
+font-family:var(--font);font-size:.76rem;font-weight:600;padding:6px 12px;border-radius:100px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.seg button:hover{color:var(--tx);background:rgba(148,163,184,.08)}
+.seg button.active{background:linear-gradient(135deg,var(--a1),var(--a2));color:#050810;font-weight:700}
+.seg button svg{width:14px;height:14px;flex-shrink:0}
 
-  /* ========== CARD ========== */
-  .card {
-    background: var(--bg-card); border: 1px solid var(--border-glass);
-    backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-    border-radius: var(--radius-lg); box-shadow: var(--shadow-card);
-    padding: 26px 28px; margin-bottom: 22px;
-    transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
-  }
-  .card:hover { border-color: rgba(56,189,248,0.22); }
+/* Hero */
+.hero{text-align:center;margin-bottom:28px;padding:0 12px}
+.hero h2{font-size:1.8rem;font-weight:800;letter-spacing:-.8px;line-height:1.3;margin-bottom:8px}
+.hero h2 span{background:linear-gradient(135deg,var(--a1),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{color:var(--tx-d);font-size:.9rem;max-width:680px;margin:0 auto}
 
-  .card-head {
-    display: flex; align-items: center; gap: 11px;
-    margin-bottom: 20px; padding-bottom: 13px;
-    border-bottom: 1px solid rgba(148,163,184,0.08);
-  }
-  .card-head svg { width: 21px; height: 21px; color: var(--accent-1); flex-shrink: 0; }
-  .card-head h3 { font-size: 1rem; font-weight: 700; }
-  .card-head .tag {
-    margin-inline-start: auto; font-size: 0.66rem; font-weight: 700;
-    padding: 3px 10px; border-radius: 100px;
-    background: rgba(56,189,248,0.1); color: var(--accent-1);
-    border: 1px solid rgba(56,189,248,0.15);
-  }
+/* Mode tabs */
+.mode-tabs{display:flex;gap:10px;justify-content:center;margin-bottom:24px}
+.mode-tab{flex:0 0 auto;display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--bd);
+border-radius:var(--r-md);padding:12px 24px;cursor:pointer;transition:all .25s;font-family:var(--font);color:var(--tx-d);font-weight:600;font-size:.88rem}
+.mode-tab:hover{border-color:var(--a1);color:var(--tx)}
+.mode-tab.active{border-color:var(--a1);background:linear-gradient(135deg,rgba(56,189,248,.1),rgba(129,140,248,.1));color:var(--tx);box-shadow:0 0 24px rgba(56,189,248,.12)}
+.mode-tab svg{width:20px;height:20px}
 
-  /* ========== GRID ========== */
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px 20px; }
-  .span-full { grid-column: 1 / -1; }
+/* Preset row */
+.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:22px}
+.preset-btn{display:flex;flex-direction:column;align-items:center;gap:5px;background:var(--card);border:1px solid var(--bd);
+border-radius:var(--r-sm);padding:12px 8px;cursor:pointer;transition:all .25s;font-family:var(--font);color:var(--tx-d);font-size:.75rem;font-weight:600;text-align:center}
+.preset-btn:hover{border-color:var(--a1);transform:translateY(-2px);box-shadow:0 6px 20px rgba(56,189,248,.1);color:var(--tx)}
+.preset-btn svg{width:22px;height:22px;color:var(--a1)}
+.preset-btn .pname{font-weight:700;color:var(--tx)}
 
-  /* ========== FIELDS ========== */
-  .field { display: flex; flex-direction: column; gap: 6px; }
-  .field label { font-size: 0.8rem; font-weight: 600; color: var(--text-dim); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-  .field label .req { color: var(--danger); font-weight: 700; }
-  .field label .optional { font-size: 0.68rem; color: var(--text-faint); font-weight: 400; }
+/* Cards */
+.card{background:var(--card);border:1px solid var(--bd);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+border-radius:var(--r-lg);box-shadow:var(--shadow);padding:22px 26px;margin-bottom:18px;transition:border-color var(--t)}
+.card:hover{border-color:rgba(56,189,248,.22)}
+.card-h{display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid rgba(148,163,184,.08)}
+.card-h svg{width:20px;height:20px;color:var(--a1);flex-shrink:0}
+.card-h h3{font-size:.96rem;font-weight:700}
+.card-h .tag{margin-inline-start:auto;font-size:.64rem;font-weight:700;padding:2px 9px;border-radius:100px;
+background:rgba(56,189,248,.1);color:var(--a1);border:1px solid rgba(56,189,248,.15)}
+.card.collapsed .card-body{display:none}
+.card-h .toggle{margin-inline-start:8px;background:transparent;border:none;color:var(--tx-d);cursor:pointer;padding:4px;border-radius:6px;transition:all .2s}
+.card-h .toggle:hover{background:rgba(148,163,184,.1);color:var(--tx)}
+.card-h .toggle svg{width:16px;height:16px;transition:transform .3s}
+.card.collapsed .card-h .toggle svg{transform:rotate(-90deg)}
 
-  .field input, .field select, .field textarea {
-    background: var(--bg-input); border: 1px solid var(--border-input);
-    border-radius: var(--radius-sm); padding: 10px 13px;
-    color: var(--text-main); font-family: var(--font); font-size: 0.86rem;
-    transition: border-color 0.25s, box-shadow 0.25s, background var(--transition);
-    width: 100%; outline: none;
-  }
-  .field input:focus, .field select:focus, .field textarea:focus {
-    border-color: var(--border-focus);
-    box-shadow: 0 0 0 3px rgba(56,189,248,0.08);
-  }
-  .field textarea { resize: vertical; min-height: 72px; line-height: 1.7; }
-  .field select {
-    cursor: pointer; appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237b8ea3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-    background-repeat: no-repeat; background-position: left 12px center; padding-left: 34px;
-  }
-  [dir="ltr"] .field select { background-position: right 12px center; padding-left: 13px; padding-right: 34px; }
+/* Grid */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 18px}
+.full{grid-column:1/-1}
 
-  .ltr { direction: ltr !important; text-align: left !important; font-family: var(--mono) !important; font-size: 0.82rem !important; }
-  .hint { font-size: 0.72rem; color: var(--text-faint); line-height: 1.55; }
+/* Fields */
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:.78rem;font-weight:600;color:var(--tx-d);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.field label .req{color:var(--err);font-weight:700}
+.field label .opt{font-size:.66rem;color:var(--tx-f);font-weight:400}
+.field label .help{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;
+background:rgba(56,189,248,.15);color:var(--a1);font-size:.62rem;font-weight:700;cursor:help;position:relative}
+.field label .help:hover::after{content:attr(data-tip);position:absolute;bottom:130%;right:50%;transform:translateX(50%);
+background:#0f172a;color:#e2e8f0;padding:6px 10px;border-radius:6px;font-size:.68rem;font-weight:400;white-space:nowrap;
+box-shadow:0 4px 16px rgba(0,0,0,.4);z-index:10;border:1px solid rgba(56,189,248,.25)}
+.field input,.field select,.field textarea{background:var(--input);border:1px solid var(--bd-in);border-radius:var(--r-sm);
+padding:9px 12px;color:var(--tx);font-family:var(--font);font-size:.85rem;transition:border-color .25s,box-shadow .25s;width:100%;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--bd-foc);box-shadow:0 0 0 3px rgba(56,189,248,.08)}
+.field textarea{resize:vertical;min-height:68px;line-height:1.7}
+.field select{cursor:pointer;appearance:none;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237b8ea3' stroke-width='2' stroke-linecap='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+background-repeat:no-repeat;background-position:left 12px center;padding-left:32px}
+[dir="ltr"] .field select{background-position:right 12px center;padding-left:12px;padding-right:32px}
+.field .row{display:flex;gap:6px}
+.field .row input{flex:1}
+.field .row button{flex-shrink:0;background:var(--input);border:1px solid var(--bd-in);color:var(--tx-d);padding:0 10px;
+border-radius:var(--r-sm);cursor:pointer;transition:all .2s}
+.field .row button:hover{color:var(--a1);border-color:var(--a1)}
 
-  /* ========== BUTTONS ========== */
-  .action-row { display: flex; gap: 12px; flex-wrap: wrap; margin: 4px 0 28px; }
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    cursor: pointer; border: none; border-radius: var(--radius-sm);
-    padding: 12px 28px; font-family: var(--font); font-size: 0.88rem;
-    font-weight: 700; transition: all 0.25s ease; line-height: 1; white-space: nowrap;
-  }
-  .btn:active { transform: scale(0.97); }
-  .btn svg { width: 17px; height: 17px; }
+.ltr{direction:ltr!important;text-align:left!important;font-family:var(--mono)!important;font-size:.8rem!important}
+.hint{font-size:.7rem;color:var(--tx-f);line-height:1.5}
+.hint.err{color:var(--err)}
+.hint.ok{color:var(--ok)}
 
-  .btn-primary {
-    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
-    color: #050810; box-shadow: 0 4px 24px rgba(56,189,248,0.28);
-    flex: 1; min-width: 180px;
-  }
-  .btn-primary:hover { box-shadow: 0 6px 32px rgba(56,189,248,0.45); transform: translateY(-1px); }
+/* Key vault */
+.key-mask{position:relative}
+.key-mask input{padding-left:40px}
+[dir="ltr"] .key-mask input{padding-left:12px;padding-right:40px}
+.key-mask button{position:absolute;top:50%;transform:translateY(-50%);left:6px;background:transparent;border:none;
+color:var(--tx-d);cursor:pointer;padding:6px;border-radius:6px;transition:all .2s}
+[dir="ltr"] .key-mask button{left:auto;right:6px}
+.key-mask button:hover{color:var(--a1);background:rgba(56,189,248,.1)}
+.key-mask button svg{width:16px;height:16px;display:block}
 
-  .btn-ghost {
-    background: rgba(148,163,184,0.08); color: var(--text-dim);
-    border: 1px solid rgba(148,163,184,0.1);
-  }
-  .btn-ghost:hover { background: rgba(148,163,184,0.14); color: var(--text-main); border-color: rgba(148,163,184,0.25); }
+/* Buttons */
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;border:none;border-radius:var(--r-sm);
+padding:11px 22px;font-family:var(--font);font-size:.85rem;font-weight:700;transition:all .25s;line-height:1;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn svg{width:16px;height:16px}
+.btn-primary{background:linear-gradient(135deg,var(--a1),var(--a2));color:#050810;box-shadow:0 4px 24px rgba(56,189,248,.28);flex:1;min-width:160px}
+.btn-primary:hover{box-shadow:0 6px 32px rgba(56,189,248,.45);transform:translateY(-1px)}
+.btn-ghost{background:rgba(148,163,184,.08);color:var(--tx-d);border:1px solid rgba(148,163,184,.1)}
+.btn-ghost:hover{background:rgba(148,163,184,.14);color:var(--tx);border-color:rgba(148,163,184,.25)}
+.btn-warn{background:rgba(251,191,36,.12);color:var(--warn);border:1px solid rgba(251,191,36,.25)}
+.btn-warn:hover{background:rgba(251,191,36,.2)}
+.btn-sm{padding:6px 12px;font-size:.72rem;border-radius:7px}
+.btn-sm svg{width:13px;height:13px}
 
-  .btn-sm { padding: 7px 15px; font-size: 0.76rem; border-radius: 8px; }
-  .btn-sm svg { width: 14px; height: 14px; }
+/* Split view (form + live preview) */
+.split{display:grid;grid-template-columns:1fr 420px;gap:20px;align-items:start}
+@media(max-width:1100px){.split{grid-template-columns:1fr}}
+.preview-sticky{position:sticky;top:20px}
+@media(max-width:1100px){.preview-sticky{position:static}}
 
-  /* ========== CLIENTS SECTION ========== */
-  .clients-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 14px;
-  }
-  .client-card {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 10px; padding: 20px 14px;
-    background: var(--bg-input); border: 1px solid var(--border-input);
-    border-radius: var(--radius-md); text-decoration: none; color: var(--text-main);
-    transition: all 0.25s ease; text-align: center;
-  }
-  .client-card:hover {
-    border-color: var(--accent-1);
-    transform: translateY(-3px);
-    box-shadow: 0 8px 28px rgba(56,189,248,0.12);
-  }
-  .client-card svg { width: 44px; height: 44px; flex-shrink: 0; }
-  .client-card .client-name { font-size: 0.82rem; font-weight: 700; }
-  .client-card .client-desc { font-size: 0.68rem; color: var(--text-faint); line-height: 1.45; }
+/* Live preview */
+.live-preview{background:var(--card);border:1px solid var(--bd);border-radius:var(--r-lg);box-shadow:var(--shadow);
+overflow:hidden;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.live-h{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid rgba(148,163,184,.08)}
+.live-h h4{font-size:.82rem;font-weight:700;color:var(--ok);display:flex;align-items:center;gap:6px}
+.live-h h4 svg{width:15px;height:15px}
+.live-h .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.live-body{max-height:calc(100vh - 160px);overflow-y:auto}
+.live-body pre{margin:0;padding:14px 16px;background:var(--pre);font-family:var(--mono);font-size:.72rem;line-height:1.65;
+direction:ltr;text-align:left;white-space:pre;overflow-x:auto;color:#b8c9db}
+.live-body pre::-webkit-scrollbar{width:8px;height:8px}
+.live-body pre::-webkit-scrollbar-thumb{background:var(--thumb);border-radius:10px}
 
-  /* ========== OUTPUT ========== */
-  .output-stack { display: grid; gap: 20px; margin-top: 4px; }
-  .output-card {
-    background: var(--bg-card); border: 1px solid var(--border-glass);
-    backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-    border-radius: var(--radius-lg); box-shadow: var(--shadow-card);
-    overflow: hidden; animation: riseIn 0.45s cubic-bezier(0.22,1,0.36,1) both;
-  }
-  @keyframes riseIn { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+/* Analyzer */
+.analyzer{margin-top:12px;display:none}
+.analyzer.show{display:block}
+.score-bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.score-bar .lbl{font-size:.78rem;font-weight:600;color:var(--tx-d);min-width:80px}
+.score-bar .bar{flex:1;height:8px;background:rgba(148,163,184,.15);border-radius:100px;overflow:hidden;position:relative}
+.score-bar .fill{height:100%;border-radius:100px;transition:width .5s,background .3s}
+.score-bar .val{font-family:var(--mono);font-size:.78rem;font-weight:700;min-width:36px;text-align:right}
+.issues{display:flex;flex-direction:column;gap:6px}
+.issue{display:flex;gap:7px;font-size:.74rem;line-height:1.5;padding:6px 10px;border-radius:6px;background:rgba(148,163,184,.06)}
+.issue svg{width:14px;height:14px;flex-shrink:0;margin-top:2px}
+.issue.ok svg{color:var(--ok)}
+.issue.warn svg{color:var(--warn)}
+.issue.err svg{color:var(--err)}
+.issue .it{flex:1}
+.issue .in{font-family:var(--mono);font-size:.7rem;color:var(--tx-d);display:block;margin-top:2px}
 
-  .output-card-head {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 10px; padding: 14px 20px; border-bottom: 1px solid rgba(148,163,184,0.08);
-    flex-wrap: wrap;
-  }
-  .output-card-head h4 { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 700; color: var(--success); }
-  .output-card-head h4 svg { width: 17px; height: 17px; }
-  .output-tools { display: flex; gap: 7px; }
+/* Output tabs */
+.output-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px}
+.output-tabs button{display:inline-flex;align-items:center;gap:5px;background:rgba(148,163,184,.08);border:1px solid transparent;
+color:var(--tx-d);font-family:var(--font);font-size:.76rem;font-weight:600;padding:7px 14px;border-radius:7px;cursor:pointer;transition:all .2s}
+.output-tabs button:hover{background:rgba(148,163,184,.14);color:var(--tx)}
+.output-tabs button.active{background:linear-gradient(135deg,var(--a1),var(--a2));color:#050810;font-weight:700}
+.output-tabs button svg{width:13px;height:13px}
 
-  .output-body pre {
-    margin: 0; padding: 18px 20px; background: var(--bg-pre);
-    font-family: var(--mono); font-size: 0.78rem; line-height: 1.75;
-    direction: ltr; text-align: left; white-space: pre; overflow-x: auto;
-    color: #b8c9db; max-height: 400px; overflow-y: auto;
-    transition: background var(--transition);
-  }
-  .output-body pre::-webkit-scrollbar { width: 8px; height: 8px; }
-  .output-body pre::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 10px; }
-  .link-pre { white-space: pre-wrap !important; word-break: break-all; font-size: 0.76rem !important; }
+/* Output card */
+.out-card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r-lg);box-shadow:var(--shadow);
+overflow:hidden;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);animation:rise .4s cubic-bezier(.22,1,.36,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.out-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-bottom:1px solid rgba(148,163,184,.08);flex-wrap:wrap}
+.out-h h4{display:flex;align-items:center;gap:8px;font-size:.86rem;font-weight:700;color:var(--ok)}
+.out-h h4 svg{width:16px;height:16px}
+.out-tools{display:flex;gap:6px}
+.out-body pre{margin:0;padding:16px 18px;background:var(--pre);font-family:var(--mono);font-size:.76rem;line-height:1.7;
+direction:ltr;text-align:left;white-space:pre;overflow-x:auto;color:#b8c9db;max-height:380px;overflow-y:auto}
+.out-body pre::-webkit-scrollbar{width:8px;height:8px}
+.out-body pre::-webkit-scrollbar-thumb{background:var(--thumb);border-radius:10px}
 
-  .hidden { display: none !important; }
+/* QR */
+.qr-box{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px}
+.qr-box canvas,.qr-box img{background:#fff;padding:10px;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,.2)}
+.qr-box .qr-hint{font-size:.76rem;color:var(--tx-d);text-align:center;max-width:320px}
 
-  /* ========== EMPTY HINT ========== */
-  .empty-hint { text-align: center; padding: 52px 20px; color: var(--text-faint); }
-  .empty-hint svg { width: 44px; height: 44px; margin-bottom: 14px; opacity: 0.35; }
-  .empty-hint p { font-size: 0.86rem; }
+/* Empty */
+.empty{text-align:center;padding:48px 20px;color:var(--tx-f)}
+.empty svg{width:42px;height:42px;margin-bottom:12px;opacity:.35}
+.empty p{font-size:.84rem}
 
-  /* ========== TOAST ========== */
-  .toast {
-    position: fixed; bottom: 26px; left: 50%;
-    transform: translateX(-50%) translateY(100px);
-    background: var(--success); color: #050810;
-    padding: 11px 26px; border-radius: 100px;
-    font-weight: 700; font-size: 0.82rem;
-    opacity: 0; transition: all 0.35s cubic-bezier(0.22,1,0.36,1);
-    pointer-events: none; z-index: 9999;
-    box-shadow: 0 8px 32px rgba(52,211,153,0.3);
-  }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  .toast.error { background: var(--danger); color: #fff; box-shadow: 0 8px 32px rgba(248,113,113,0.3); }
+/* Profiles */
+.profiles-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.profiles-bar .lbl{font-size:.76rem;color:var(--tx-d);font-weight:600}
+.profile-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.2);
+color:var(--a1);padding:4px 12px;border-radius:100px;font-size:.72rem;font-weight:600;cursor:pointer;transition:all .2s;font-family:var(--font)}
+.profile-chip:hover{background:rgba(56,189,248,.18);color:var(--tx)}
+.profile-chip .x{background:transparent;border:none;color:inherit;cursor:pointer;padding:0;margin-inline-start:2px;font-size:.9rem;line-height:1}
+.profile-chip .x:hover{color:var(--err)}
 
-  /* ========== FOOTER ========== */
-  .site-footer { text-align: center; padding: 36px 20px 18px; margin-top: 36px; border-top: 1px solid rgba(148,163,184,0.07); }
-  .site-footer p { font-size: 0.78rem; color: var(--text-faint); line-height: 2; }
-  .footer-brand { display: inline-flex; align-items: center; gap: 9px; margin-bottom: 8px; }
-  .footer-brand svg { width: 24px; height: 24px; }
-  .footer-brand span { font-weight: 700; font-size: 0.88rem; color: var(--text-dim); }
-  .footer-github {
-    display: inline-flex; align-items: center; gap: 6px;
-    color: var(--accent-1); text-decoration: none; font-weight: 600; font-size: 0.8rem;
-    transition: color 0.2s;
-  }
-  .footer-github:hover { color: var(--accent-2); text-decoration: underline; }
-  .footer-github svg { width: 15px; height: 15px; }
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--ok);color:#050810;
+padding:11px 24px;border-radius:100px;font-weight:700;font-size:.82rem;opacity:0;transition:all .35s cubic-bezier(.22,1,.36,1);
+pointer-events:none;z-index:9999;box-shadow:0 8px 32px rgba(52,211,153,.3)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--err);color:#fff;box-shadow:0 8px 32px rgba(248,113,113,.3)}
+.toast.warn{background:var(--warn);color:#050810;box-shadow:0 8px 32px rgba(251,191,36,.3)}
 
-  /* ========== BADGES ========== */
-  .badge-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
-  .badge { font-size: 0.62rem; font-weight: 700; padding: 2px 8px; border-radius: 100px; letter-spacing: 0.2px; }
-  .badge-sec { background: rgba(52,211,153,0.12); color: var(--success); }
-  .badge-spd { background: rgba(251,191,36,0.12); color: var(--warning); }
+/* Footer */
+.footer{text-align:center;padding:32px 20px 16px;margin-top:32px;border-top:1px solid rgba(148,163,184,.07)}
+.footer p{font-size:.76rem;color:var(--tx-f);line-height:2}
+.footer .fbrand{display:inline-flex;align-items:center;gap:8px;margin-bottom:6px}
+.footer .fbrand svg{width:22px;height:22px}
+.footer .fbrand span{font-weight:700;font-size:.86rem;color:var(--tx-d)}
+.footer .flink{display:inline-flex;align-items:center;gap:5px;color:var(--a1);text-decoration:none;font-weight:600;font-size:.78rem;transition:color .2s}
+.footer .flink:hover{color:var(--a2);text-decoration:underline}
+.footer .flink svg{width:14px;height:14px}
 
-  /* ========== RESPONSIVE ========== */
-  @media (max-width: 820px) {
-    .grid-2, .grid-3 { grid-template-columns: 1fr; }
-    .topbar { flex-direction: column; align-items: flex-start; }
-    .hero h2 { font-size: 1.45rem; }
-    .card { padding: 18px 16px; }
-    .app-shell { padding: 18px 12px 60px; }
-    .clients-grid { grid-template-columns: repeat(2, 1fr); }
-  }
+/* Hidden */
+.hidden{display:none!important}
 
-  /* ========== RTL / LTR adjustments ========== */
-  [dir="ltr"] .brand-text h1 { letter-spacing: -0.5px; }
-  [dir="ltr"] .card-head .tag { margin-inline-start: auto; }
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+z-index:9998;display:none;align-items:center;justify-content:center;padding:20px;animation:fade .25s}
+.modal.show{display:flex}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal-content{background:var(--card);border:1px solid var(--bd);border-radius:var(--r-lg);padding:24px;max-width:480px;width:100%;
+box-shadow:var(--shadow);animation:pop .3s cubic-bezier(.22,1,.36,1)}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-content h3{font-size:1.05rem;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.modal-content h3 svg{width:20px;height:20px;color:var(--a1)}
+.modal-content p{font-size:.85rem;color:var(--tx-d);margin-bottom:14px;line-height:1.7}
+.modal-content input{width:100%;background:var(--input);border:1px solid var(--bd-in);border-radius:var(--r-sm);
+padding:10px 12px;color:var(--tx);font-family:var(--font);font-size:.86rem;margin-bottom:12px;outline:none}
+.modal-content input:focus{border-color:var(--bd-foc)}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end}
+
+/* Help button */
+.help-btn{position:fixed;bottom:20px;right:20px;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));
+color:#050810;border:none;cursor:pointer;box-shadow:0 4px 24px rgba(56,189,248,.4);display:flex;align-items:center;justify-content:center;
+transition:transform .2s,box-shadow .2s;z-index:100}
+.help-btn:hover{transform:scale(1.1);box-shadow:0 6px 32px rgba(56,189,248,.6)}
+.help-btn svg{width:22px;height:22px}
+[dir="ltr"] .help-btn{right:auto;left:20px}
+
+/* Confetti */
+.confetti{position:fixed;width:10px;height:10px;background:var(--a1);pointer-events:none;z-index:9999;animation:confettiFall 3s linear forwards}
+@keyframes confettiFall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+
+/* Easter egg overlay */
+.egg-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;display:none;align-items:center;justify-content:center;
+color:#fff;text-align:center;padding:20px;animation:fade .3s}
+.egg-overlay.show{display:flex}
+.egg-overlay h2{font-size:2.4rem;font-weight:900;background:linear-gradient(135deg,#ff00ff,#00ffc8,#ffe000);
+-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:12px;animation:hue 3s infinite}
+@keyframes hue{0%{filter:hue-rotate(0)}100%{filter:hue-rotate(360deg)}}
+.egg-overlay p{color:#aaa;font-size:.95rem}
+
+/* Responsive */
+@media(max-width:820px){
+.grid-2,.grid-3{grid-template-columns:1fr}
+.top{flex-direction:column;align-items:flex-start}
+.hero h2{font-size:1.4rem}
+.card{padding:16px 14px}
+.shell{padding:16px 10px 60px}
+.mode-tabs{flex-direction:column;align-items:stretch}
+.actions{flex-direction:column}
+.btn{width:100%}
+}
 </style>
 </head>
 <body>
 
-<div class="bg-orbs"></div>
+<div class="orbs"></div>
 
-<div class="app-shell">
+<div class="shell">
 
-  <!-- ==================== TOP BAR ==================== -->
-  <div class="topbar">
-    <div class="brand-lockup">
+  <!-- Privacy banner -->
+  <div class="privacy">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <span data-i18n="privacy">100% client-side. Your encryption key never leaves your browser.</span>
+  </div>
+
+  <!-- Topbar -->
+  <div class="top">
+    <div class="brand">
       <svg class="brand-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="logoGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+          <linearGradient id="lg" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
             <stop stop-color="#38BDF8"/><stop offset="0.5" stop-color="#818CF8"/><stop offset="1" stop-color="#C084FC"/>
           </linearGradient>
-          <linearGradient id="logoGrad2" x1="20" y1="44" x2="44" y2="20" gradientUnits="userSpaceOnUse">
+          <linearGradient id="lg2" x1="20" y1="44" x2="44" y2="20" gradientUnits="userSpaceOnUse">
             <stop stop-color="#38BDF8" stop-opacity="0.6"/><stop offset="1" stop-color="#C084FC" stop-opacity="0.2"/>
           </linearGradient>
         </defs>
-        <path d="M32 3L56.25 17.5V46.5L32 61L7.75 46.5V17.5L32 3Z" stroke="url(#logoGrad)" stroke-width="2.2" fill="url(#logoGrad2)"/>
-        <path d="M20 32C20 25.3726 25.3726 20 32 20C38.6274 20 44 25.3726 44 32" stroke="url(#logoGrad)" stroke-width="1.8" stroke-linecap="round" opacity="0.9"/>
-        <path d="M14 32C14 22.0589 22.0589 14 32 14C41.9411 14 50 22.0589 50 32" stroke="url(#logoGrad)" stroke-width="1.3" stroke-linecap="round" opacity="0.45"/>
-        <rect x="27" y="28" width="10" height="10" rx="2.5" fill="url(#logoGrad)" opacity="0.95"/>
+        <path d="M32 3L56.25 17.5V46.5L32 61L7.75 46.5V17.5L32 3Z" stroke="url(#lg)" stroke-width="2.2" fill="url(#lg2)"/>
+        <path d="M20 32C20 25.4 25.4 20 32 20C38.6 20 44 25.4 44 32" stroke="url(#lg)" stroke-width="1.8" stroke-linecap="round" opacity="0.9"/>
+        <path d="M14 32C14 22.1 22.1 14 32 14C41.9 14 50 22.1 50 32" stroke="url(#lg)" stroke-width="1.3" stroke-linecap="round" opacity="0.45"/>
+        <rect x="27" y="28" width="10" height="10" rx="2.5" fill="url(#lg)" opacity="0.95"/>
         <circle cx="32" cy="33.5" r="1.8" fill="#050810"/>
-        <path d="M28.5 33.5H35.5" stroke="#050810" stroke-width="1.4" stroke-linecap="round"/>
-        <circle cx="32" cy="48" r="2.2" fill="url(#logoGrad)"/>
-        <circle cx="32" cy="48" r="4.5" stroke="url(#logoGrad)" stroke-width="1" opacity="0.35"/>
+        <circle cx="32" cy="48" r="2.2" fill="url(#lg)"/>
       </svg>
-      <div class="brand-text">
-        <h1>MasterDNS Config Generator</h1>
-        <p data-i18n="subtitle">تولید حرفه‌ای کانفیگ کلاینت MasterDnsVPN</p>
+      <div>
+        <h1>MasterDNS Config Generator <span style="font-size:.6em;opacity:.6">v2.0</span></h1>
+        <p data-i18n="subtitle">Professional client &amp; server config studio</p>
       </div>
     </div>
 
-    <div class="topbar-controls">
-      <!-- Language switcher -->
-      <div class="ctrl-group" id="langGroup">
-        <button class="ctrl-btn active" data-lang="fa" onclick="setLang('fa')">فارسی</button>
-        <button class="ctrl-btn" data-lang="en" onclick="setLang('en')">English</button>
-        <button class="ctrl-btn" data-lang="ru" onclick="setLang('ru')">Русский</button>
+    <div class="controls">
+      <div class="seg" id="langGroup">
+        <button class="active" data-lang="fa">فارسی</button>
+        <button data-lang="en">EN</button>
+        <button data-lang="ru">RU</button>
       </div>
-      <!-- Theme switcher -->
-      <div class="ctrl-group" id="themeGroup">
-        <button class="ctrl-btn" data-theme-btn="light" onclick="setTheme('light')" title="Light">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-        </button>
-        <button class="ctrl-btn" data-theme-btn="dark" onclick="setTheme('dark')" title="Dark">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        </button>
-        <button class="ctrl-btn active" data-theme-btn="auto" onclick="setTheme('auto')" title="Auto">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-        </button>
+      <div class="seg" id="themeGroup">
+        <button data-theme-btn="light" title="Light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></button>
+        <button data-theme-btn="dark" title="Dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+        <button class="active" data-theme-btn="auto" title="Auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></button>
+        <button data-theme-btn="cyber" title="Cyberpunk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></button>
+        <button data-theme-btn="solar" title="Solar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== HERO ==================== -->
+  <!-- Hero -->
   <div class="hero">
-    <h2 data-i18n="hero_title">کانفیگ <span>MasterDNS</span> خود را بسازید</h2>
-    <p data-i18n="hero_desc">تمام تنظیمات کلاینت را با دقت و ظاهر حرفه‌ای تنظیم کنید. خروجی مستقیم client_config.toml، client_resolvers.txt و لینک قابل‌استفاده در کلاینت‌های پشتیبانی‌شده.</p>
+    <h2 data-i18n="hero_title">MasterDNS <span>Config Studio v2</span></h2>
+    <p data-i18n="hero_desc">Client &amp; server config generation with hardware presets, resolver analyzer, live preview, QR codes and multi-format export — all in one file.</p>
   </div>
 
-  <!-- ==================== SUPPORTED CLIENTS ==================== -->
-  <div class="card">
-    <div class="card-head">
+  <!-- Mode tabs -->
+  <div class="mode-tabs">
+    <button class="mode-tab active" data-mode="client" id="tabClient">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-      <h3 data-i18n="clients_title">کلاینت‌های پشتیبانی‌شده</h3>
-      <span class="tag">MasterDNS</span>
-    </div>
-    <div class="clients-grid" id="clientsGrid">
-      <!-- Hiddify -->
-      <a href="https://github.com/hiddify/hiddify-next" target="_blank" rel="noopener" class="client-card">
-        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="24" cy="24" r="20" stroke="var(--accent-1)" stroke-width="2.5" fill="none" opacity="0.85"/>
-          <path d="M16 20L24 14L32 20V28L24 34L16 28V20Z" stroke="var(--accent-1)" stroke-width="2" fill="none" stroke-linejoin="round"/>
-          <circle cx="24" cy="24" r="3.5" fill="var(--accent-1)"/>
-        </svg>
-        <span class="client-name">Hiddify</span>
-        <span class="client-desc" data-i18n="client_hiddify">Multi-platform (Sing-box)</span>
-      </a>
-      <!-- MahsaNG -->
-      <a href="https://github.com/GFW-knocker/MahsaNG" target="_blank" rel="noopener" class="client-card">
-        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="7" y="7" width="34" height="34" rx="9" stroke="var(--accent-3)" stroke-width="2.2" fill="none"/>
-          <path d="M15 32V18L24 27L33 18V32" stroke="var(--accent-3)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-        </svg>
-        <span class="client-name">MahsaNG</span>
-        <span class="client-desc" data-i18n="client_mahsang">Android (V2Ray-based)</span>
-      </a>
-      <!-- v2rayNG -->
-      <a href="https://github.com/2dust/v2rayNG" target="_blank" rel="noopener" class="client-card">
-        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M10 14H38L24 38L10 14Z" stroke="var(--accent-2)" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
-          <path d="M18 20H30" stroke="var(--accent-2)" stroke-width="2" stroke-linecap="round"/>
-          <circle cx="24" cy="28" r="2" fill="var(--accent-2)"/>
-        </svg>
-        <span class="client-name">v2rayNG</span>
-        <span class="client-desc" data-i18n="client_v2rayng">Android (Xray/V2Ray)</span>
-      </a>
-      <!-- Streisand -->
-      <a href="https://github.com/jlund/streisand" target="_blank" rel="noopener" class="client-card">
-        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="8" y="10" width="32" height="28" rx="5" stroke="var(--accent-1)" stroke-width="2" fill="none"/>
-          <path d="M14 26L20 20L26 26L32 18L38 24" stroke="var(--accent-1)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-          <circle cx="16" cy="17" r="2" fill="var(--warning)"/>
-        </svg>
-        <span class="client-name">Streisand</span>
-        <span class="client-desc" data-i18n="client_streisand">iOS / macOS</span>
-      </a>
-      <!-- Android community clients -->
-      <div class="client-card" style="cursor:default;">
-        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="10" y="8" width="28" height="32" rx="6" stroke="var(--success)" stroke-width="2" fill="none"/>
-          <circle cx="24" cy="30" r="3" fill="var(--success)"/>
-          <path d="M16 20H32" stroke="var(--success)" stroke-width="2" stroke-linecap="round"/>
-          <path d="M16 24H28" stroke="var(--success)" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-        <span class="client-name" data-i18n="client_android_name">Android Clients</span>
-        <span class="client-desc" data-i18n="client_android">MDV HN / GG Edition</span>
-      </div>
-      <!-- DNS tunnel native -->
-      <div class="client-card" style="cursor:default;">
-        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="24" cy="24" r="18" stroke="var(--accent-2)" stroke-width="2" fill="none" opacity="0.7"/>
-          <circle cx="24" cy="24" r="10" stroke="var(--accent-2)" stroke-width="1.6" fill="none" opacity="0.5"/>
-          <circle cx="24" cy="24" r="3" fill="var(--accent-2)"/>
-          <path d="M24 6V14M24 34V42M6 24H14M34 24H42" stroke="var(--accent-2)" stroke-width="1.6" stroke-linecap="round" opacity="0.4"/>
-        </svg>
-        <span class="client-name" data-i18n="client_native_name">Native MasterDNS</span>
-        <span class="client-desc" data-i18n="client_native">CLI / TOML config</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== IDENTITY ==================== -->
-  <div class="card">
-    <div class="card-head">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-      <h3 data-i18n="identity_title">هویت تونل</h3>
-      <span class="tag" data-i18n="tag_required">ضروری</span>
-    </div>
-    <div class="grid-2">
-      <div class="field span-full">
-        <label><span data-i18n="domains_label">دامنه‌های تونل (DOMAINS)</span> <span class="req">*</span></label>
-        <textarea id="domains" class="ltr" rows="2" placeholder="v.example.com&#10;v2.example.com"></textarea>
-        <span class="hint" data-i18n="domains_hint">هر دامنه در یک خط. باید دقیقاً با دامنه‌ای که روی سرور تنظیم شده یکسان باشد.</span>
-      </div>
-      <div class="field">
-        <label data-i18n="protocol_label">نوع پروتکل (PROTOCOL_TYPE)</label>
-        <select id="protocolType">
-          <option value="SOCKS5" selected>SOCKS5 — SOCKS5 proxy (recommended)</option>
-          <option value="TCP">TCP — forward to fixed destination</option>
-        </select>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== SECURITY ==================== -->
-  <div class="card">
-    <div class="card-head">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-      <h3 data-i18n="security_title">امنیت و رمزنگاری</h3>
-      <span class="tag" data-i18n="tag_key">کلیدی</span>
-    </div>
-    <div class="grid-2">
-      <div class="field">
-        <label data-i18n="enc_label">روش رمزنگاری (DATA_ENCRYPTION_METHOD)</label>
-        <select id="encryptionMethod">
-          <option value="0">0 — None</option>
-          <option value="1" selected>1 — XOR (light)</option>
-          <option value="2">2 — ChaCha20</option>
-          <option value="3">3 — AES-128-GCM</option>
-          <option value="4">4 — AES-192-GCM</option>
-          <option value="5">5 — AES-256-GCM (strongest)</option>
-        </select>
-        <div class="badge-row"><span class="badge badge-sec" data-i18n="badge_sec">امنیت</span><span class="badge badge-spd" data-i18n="badge_spd">سرعت</span></div>
-      </div>
-      <div class="field">
-        <label data-i18n="base_encode_label">رمزگذاری Base (BASE_ENCODE_DATA)</label>
-        <select id="baseEncodeData">
-          <option value="true" selected>Enabled (true)</option>
-          <option value="false">Disabled (false)</option>
-        </select>
-        <span class="hint" data-i18n="base_encode_hint">در صورت تغییر پاسخ‌های DNS توسط ریزالورها، فعال باشد.</span>
-      </div>
-      <div class="field span-full">
-        <label><span data-i18n="key_label">کلید رمزنگاری (ENCRYPTION_KEY)</span> <span class="req" id="keyReq">*</span></label>
-        <input type="text" id="encryptionKey" class="ltr" placeholder="encrypt_key.txt content">
-        <span class="hint" data-i18n="key_hint">باید دقیقاً با کلید سمت سرور یکسان باشد. اگر روش رمزنگاری 0 باشد، خالی گذاشتن مجاز است.</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== LOCAL PROXY ==================== -->
-  <div class="card">
-    <div class="card-head">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
-      <h3 data-i18n="proxy_title">پراکسی محلی</h3>
-    </div>
-    <div class="grid-3">
-      <div class="field"><label data-i18n="listen_ip">آدرس شنود (LISTEN_IP)</label><input type="text" id="listenIp" value="127.0.0.1" class="ltr"></div>
-      <div class="field"><label data-i18n="listen_port">پورت شنود (LISTEN_PORT)</label><input type="number" id="listenPort" value="18000" min="1" max="65535" class="ltr"></div>
-      <div class="field"><label data-i18n="socks5_auth">احراز هویت SOCKS5 (SOCKS5_AUTH)</label><select id="socks5Auth"><option value="false" selected>Disabled</option><option value="true">Enabled</option></select></div>
-      <div class="field"><label data-i18n="socks5_user">نام کاربری (SOCKS5_USER)</label><input type="text" id="socks5User" value="master_dns_vpn" class="ltr"></div>
-      <div class="field"><label data-i18n="socks5_pass">رمز عبور (SOCKS5_PASS)</label><input type="text" id="socks5Pass" value="master_dns_vpn" class="ltr"></div>
-    </div>
-  </div>
-
-  <!-- ==================== RESOLVERS ==================== -->
-  <div class="card">
-    <div class="card-head">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h7"/><circle cx="18" cy="18" r="3"/></svg>
-      <h3 data-i18n="resolvers_title">ریزالورها</h3>
-    </div>
-    <div class="field span-full">
-      <label data-i18n="resolvers_label">لیست ریزالورها (client_resolvers.txt)</label>
-      <textarea id="resolvers" class="ltr" rows="5" placeholder="1.1.1.1&#10;8.8.8.8&#10;8.8.4.4:53&#10;192.168.1.0/24:5300&#10;# comments start with #"></textarea>
-      <span class="hint" data-i18n="resolvers_hint">هر ریزالور در یک خط. فرمت‌های مجاز: IP، IP:PORT، CIDR، CIDR:PORT و خطوط شروع‌شده با # (کامنت).</span>
-    </div>
-  </div>
-
-  <!-- ==================== ACTIONS ==================== -->
-  <div class="action-row">
-    <button class="btn btn-primary" id="generateBtn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-      <span data-i18n="btn_generate">تولید کانفیگ</span>
+      <span data-i18n="tab_client">Client Config</span>
     </button>
-    <button class="btn btn-ghost" id="resetBtn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-      <span data-i18n="btn_reset">بازنشانی</span>
+    <button class="mode-tab" data-mode="server" id="tabServer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+      <span data-i18n="tab_server">Server Config</span>
     </button>
   </div>
 
-  <!-- ==================== OUTPUT ==================== -->
-  <div class="output-stack" id="outputStack">
-    <div class="empty-hint" id="emptyHint">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-      <p data-i18n="empty_hint">هنوز کانفیگی تولید نشده است. تنظیمات را تکمیل کنید و روی «تولید کانفیگ» بزنید.</p>
-    </div>
+  <!-- Presets -->
+  <div class="presets" id="presetsRow">
+    <button class="preset-btn" data-preset="mobile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span class="pname" data-i18n="preset_mobile">Mobile</span><span data-i18n="preset_mobile_d">Android/iOS</span></button>
+    <button class="preset-btn" data-preset="desktop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="12" rx="2"/><line x1="8" y1="20" x2="16" y2="20"/><line x1="12" y1="16" x2="12" y2="20"/></svg><span class="pname" data-i18n="preset_desktop">Desktop</span><span data-i18n="preset_desktop_d">Win/Linux/Mac</span></button>
+    <button class="preset-btn" data-preset="vps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg><span class="pname" data-i18n="preset_vps">VPS Server</span><span data-i18n="preset_vps_d">Linux</span></button>
+    <button class="preset-btn" data-preset="slow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V4M4 12l8 8 8-8"/></svg><span class="pname" data-i18n="preset_slow">Low BW</span><span data-i18n="preset_slow_d">Weak network</span></button>
+    <button class="preset-btn" data-preset="latency"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span class="pname" data-i18n="preset_latency">High Ping</span><span data-i18n="preset_latency_d">Satellite/4G</span></button>
+    <button class="preset-btn" data-preset="speed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span class="pname" data-i18n="preset_speed">Max Speed</span><span data-i18n="preset_speed_d">Clean network</span></button>
+  </div>
 
-    <div class="output-card hidden" id="tomlCard">
-      <div class="output-card-head">
-        <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>client_config.toml</h4>
-        <div class="output-tools">
-          <button class="btn btn-ghost btn-sm" id="copyTomlBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-i18n="btn_copy">کپی</span></button>
-          <button class="btn btn-ghost btn-sm" id="downloadTomlBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-i18n="btn_download">دانلود</span></button>
+  <!-- Profiles -->
+  <div class="profiles-bar" id="profilesBar">
+    <span class="lbl" data-i18n="profiles">Profiles:</span>
+    <div id="profilesList" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    <button class="btn btn-ghost btn-sm" id="saveProfileBtn" style="margin-inline-start:auto">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      <span data-i18n="save_profile">Save Profile</span>
+    </button>
+  </div>
+
+  <!-- Split view -->
+  <div class="split">
+
+    <!-- Form column -->
+    <div id="formCol">
+
+      <!-- Identity -->
+      <div class="card" data-section="identity">
+        <div class="card-h">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <h3 data-i18n="identity_title">Tunnel Identity</h3>
+          <span class="tag" data-i18n="tag_required">Required</span>
+          <button class="toggle" data-toggle><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+        </div>
+        <div class="card-body">
+          <div class="grid-2">
+            <div class="field full">
+              <label><span data-i18n="domains">Tunnel Domains (DOMAINS)</span> <span class="req">*</span> <span class="help" data-tip="One per line. Must match server exactly.">?</span></label>
+              <textarea id="f_domains" class="ltr" rows="2" placeholder="v.example.com&#10;v2.example.com"></textarea>
+            </div>
+            <div class="field" data-mode="client">
+              <label data-i18n="protocol">Protocol (PROTOCOL_TYPE)</label>
+              <select id="f_protocol"><option value="SOCKS5" selected>SOCKS5</option><option value="TCP">TCP</option></select>
+            </div>
+            <div class="field" data-mode="server">
+              <label data-i18n="listen_ip">Listen IP (LISTEN_IP)</label>
+              <input type="text" id="f_server_ip" class="ltr" value="0.0.0.0">
+            </div>
+          </div>
         </div>
       </div>
-      <div class="output-body"><pre id="tomlOutput"></pre></div>
-    </div>
 
-    <div class="output-card hidden" id="resolversCard">
-      <div class="output-card-head">
-        <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h7"/><circle cx="18" cy="18" r="3"/></svg>client_resolvers.txt</h4>
-        <div class="output-tools">
-          <button class="btn btn-ghost btn-sm" id="copyResolversBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-i18n="btn_copy">کپی</span></button>
-          <button class="btn btn-ghost btn-sm" id="downloadResolversBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-i18n="btn_download">دانلود</span></button>
+      <!-- Security -->
+      <div class="card" data-section="security">
+        <div class="card-h">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <h3 data-i18n="security_title">Security &amp; Encryption</h3>
+          <span class="tag" data-i18n="tag_key">Key</span>
+          <button class="toggle" data-toggle><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+        </div>
+        <div class="card-body">
+          <div class="grid-2">
+            <div class="field">
+              <label data-i18n="enc_method">Encryption (DATA_ENCRYPTION_METHOD)</label>
+              <select id="f_method">
+                <option value="0">0 — None</option>
+                <option value="1" selected>1 — XOR</option>
+                <option value="2">2 — ChaCha20</option>
+                <option value="3">3 — AES-128-GCM</option>
+                <option value="4">4 — AES-192-GCM</option>
+                <option value="5">5 — AES-256-GCM</option>
+              </select>
+            </div>
+            <div class="field">
+              <label data-i18n="base_encode">Base Encode (BASE_ENCODE_DATA)</label>
+              <select id="f_base"><option value="true" selected>Enabled</option><option value="false">Disabled</option></select>
+            </div>
+            <div class="field full">
+              <label><span data-i18n="enc_key">Encryption Key (ENCRYPTION_KEY)</span> <span class="req" id="keyReq">*</span> <span class="help" data-tip="From server's encrypt_key.txt. Must match exactly.">?</span></label>
+              <div class="key-mask">
+                <input type="password" id="f_key" class="ltr" placeholder="Paste encrypt_key.txt content">
+                <button type="button" id="toggleKey" title="Show/hide">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="output-body"><pre id="resolversOutput"></pre></div>
-    </div>
 
-    <div class="output-card hidden" id="linkCard">
-      <div class="output-card-head">
-        <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span data-i18n="link_title">لینک اشتراک</span></h4>
-        <div class="output-tools">
-          <button class="btn btn-ghost btn-sm" id="copyLinkBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-i18n="btn_copy_link">کپی لینک</span></button>
+      <!-- Proxy (client only) -->
+      <div class="card" data-section="proxy" data-mode="client">
+        <div class="card-h">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+          <h3 data-i18n="proxy_title">Local Proxy</h3>
+          <button class="toggle" data-toggle><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+        </div>
+        <div class="card-body">
+          <div class="grid-3">
+            <div class="field"><label data-i18n="listen_ip">Listen IP</label><input type="text" id="f_listen_ip" class="ltr" value="127.0.0.1"></div>
+            <div class="field"><label data-i18n="listen_port">Listen Port</label><input type="number" id="f_listen_port" class="ltr" value="18000" min="1" max="65535"></div>
+            <div class="field"><label data-i18n="socks5_auth">SOCKS5 Auth</label><select id="f_auth"><option value="false" selected>Disabled</option><option value="true">Enabled</option></select></div>
+            <div class="field"><label data-i18n="socks5_user">User</label><input type="text" id="f_user" class="ltr" value="master_dns_vpn"></div>
+            <div class="field"><label data-i18n="socks5_pass">Pass</label><input type="text" id="f_pass" class="ltr" value="master_dns_vpn"></div>
+          </div>
         </div>
       </div>
-      <div class="output-body"><pre id="linkOutput" class="link-pre"></pre></div>
+
+      <!-- Advanced -->
+      <div class="card collapsed" data-section="advanced">
+        <div class="card-h">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          <h3 data-i18n="advanced_title">Advanced Tuning</h3>
+          <span class="tag" data-i18n="tag_perf">Performance</span>
+          <button class="toggle" data-toggle><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+        </div>
+        <div class="card-body">
+          <div class="grid-3">
+            <div class="field"><label>Balancing Strategy</label><select id="f_bal"><option value="0">0 — Random</option><option value="1">1 — Round Robin</option><option value="2">2 — Least Loss</option><option value="3">3 — Lowest Latency</option><option value="9" selected>9 — Recommended</option></select></div>
+            <div class="field"><label>ARQ Window Size</label><input type="number" id="f_window" class="ltr" value="600" min="1" max="16384"></div>
+            <div class="field"><label>Packet Duplication</label><input type="number" id="f_dup" class="ltr" value="2" min="1" max="15"></div>
+            <div class="field"><label>Setup Packet Duplication</label><input type="number" id="f_sdup" class="ltr" value="2" min="1" max="15"></div>
+            <div class="field"><label>Max Upload MTU</label><input type="number" id="f_mtu_max" class="ltr" value="150" min="38" max="4096"></div>
+            <div class="field"><label>Min Upload MTU</label><input type="number" id="f_mtu_min" class="ltr" value="38" min="10" max="200"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resolvers -->
+      <div class="card" data-section="resolvers" data-mode="client">
+        <div class="card-h">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h7"/><circle cx="18" cy="18" r="3"/></svg>
+          <h3 data-i18n="resolvers_title">Resolvers</h3>
+          <button class="toggle" data-toggle><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+        </div>
+        <div class="card-body">
+          <div class="field full">
+            <label data-i18n="resolvers">Resolver List (client_resolvers.txt)</label>
+            <textarea id="f_resolvers" class="ltr" rows="4" placeholder="1.1.1.1&#10;8.8.8.8&#10;8.8.4.4:53&#10;# comments with #"></textarea>
+            <span class="hint" data-i18n="resolvers_hint">One resolver per line: IP, IP:PORT, CIDR, CIDR:PORT.</span>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" id="analyzeBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span data-i18n="analyze">Analyze Resolvers</span>
+            </button>
+            <button class="btn btn-ghost btn-sm" id="addPublicBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span data-i18n="add_public">Add Public Resolvers</span>
+            </button>
+          </div>
+          <div class="analyzer" id="analyzer"></div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="actions">
+        <button class="btn btn-primary" id="genBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span data-i18n="btn_generate">Generate</span>
+        </button>
+        <button class="btn btn-ghost" id="resetBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          <span data-i18n="btn_reset">Reset</span>
+        </button>
+        <button class="btn btn-warn" id="randomBtn" title="Generate test config">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+          <span data-i18n="btn_random">Randomize</span>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Live preview column -->
+    <div class="preview-sticky">
+      <div class="live-preview">
+        <div class="live-h">
+          <h4><span class="dot"></span><span data-i18n="live_preview">Live Preview</span></h4>
+          <span style="font-size:.7rem;color:var(--tx-f);font-family:var(--mono)" id="liveFormat">TOML</span>
+        </div>
+        <div class="live-body">
+          <pre id="livePreview"># Fill the form to see live config...</pre>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Output -->
+  <div id="outputSection" style="margin-top:24px">
+    <div class="output-tabs" id="outTabs">
+      <button class="active" data-fmt="toml">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        TOML
+      </button>
+      <button data-fmt="json"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>JSON</button>
+      <button data-fmt="yaml"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>YAML</button>
+      <button data-fmt="sh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>Shell</button>
+      <button data-fmt="bat" data-mode="client"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>Windows</button>
+      <button data-fmt="resolvers" data-mode="client"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h7"/><circle cx="18" cy="18" r="3"/></svg>Resolvers</button>
+      <button data-fmt="link" data-mode="client"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Link</button>
+      <button data-fmt="qr" data-mode="client"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>QR</button>
+    </div>
+
+    <div class="empty" id="emptyHint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <p data-i18n="empty_hint">No config generated yet. Fill the form and click Generate.</p>
+    </div>
+
+    <div class="out-card hidden" id="outCard">
+      <div class="out-h">
+        <h4><span id="outTitle">client_config.toml</span></h4>
+        <div class="out-tools">
+          <button class="btn btn-ghost btn-sm" id="copyBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-i18n="btn_copy">Copy</span></button>
+          <button class="btn btn-ghost btn-sm" id="downloadBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-i18n="btn_download">Download</span></button>
+          <button class="btn btn-ghost btn-sm" id="shareUrlBtn" title="Copy shareable URL with config encoded">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            <span data-i18n="btn_share_url">Share URL</span>
+          </button>
+        </div>
+      </div>
+      <div class="out-body" id="outBody"><pre id="outContent"></pre></div>
+      <div class="qr-box hidden" id="qrBox">
+        <div id="qrCanvasHolder"></div>
+        <p class="qr-hint" data-i18n="qr_hint">Scan with your phone to import the config directly.</p>
+      </div>
     </div>
   </div>
 
-  <!-- ==================== FOOTER ==================== -->
-  <footer class="site-footer">
-    <div class="footer-brand">
-      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" width="24" height="24">
-        <defs><linearGradient id="footGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#38BDF8"/><stop offset="1" stop-color="#C084FC"/></linearGradient></defs>
-        <path d="M32 3L56.25 17.5V46.5L32 61L7.75 46.5V17.5L32 3Z" stroke="url(#footGrad)" stroke-width="2.5" fill="none"/>
-        <circle cx="32" cy="32" r="5" fill="url(#footGrad)" opacity="0.9"/>
-      </svg>
-      <span>MasterDNS Config Generator</span>
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="fbrand">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="fg" x1="8" y1="8" x2="56" y2="56"><stop stop-color="#38BDF8"/><stop offset="1" stop-color="#C084FC"/></linearGradient></defs><path d="M32 3L56.25 17.5V46.5L32 61L7.75 46.5V17.5L32 3Z" stroke="url(#fg)" stroke-width="2.5" fill="none"/><circle cx="32" cy="32" r="5" fill="url(#fg)"/></svg>
+      <span>MasterDNS Config Generator v2.0</span>
     </div>
-    <p data-i18n="footer_dev">طراحی و توسعه توسط</p>
-    <p>
-      <a href="https://github.com/SeyedZellollahi" target="_blank" rel="noopener" class="footer-github">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77 5.44 5.44 0 0 0 3.5 8.5c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-        SeyedZellollahi
-      </a>
-    </p>
-    <p><a href="https://github.com/SeyedZellollahi" target="_blank" rel="noopener" style="color:var(--text-faint);font-size:0.76rem;text-decoration:none;">github.com/SeyedZellollahi</a></p>
+    <p data-i18n="footer_dev">Designed &amp; developed by</p>
+    <p><a href="https://github.com/SeyedZellollahi" target="_blank" rel="noopener" class="flink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77 5.44 5.44 0 0 0 3.5 8.5c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>SeyedZellollahi</a></p>
+    <p><a href="https://github.com/SeyedZellollahi" target="_blank" rel="noopener" style="color:var(--tx-f);font-size:.74rem;text-decoration:none">github.com/SeyedZellollahi</a></p>
   </footer>
+
 </div>
 
+<button class="help-btn" id="helpBtn" title="Keyboard shortcuts">?</button>
 <div class="toast" id="toast"></div>
+
+<!-- Save profile modal -->
+<div class="modal" id="saveProfileModal">
+  <div class="modal-content">
+    <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/></svg><span data-i18n="modal_save">Save Profile</span></h3>
+    <p data-i18n="modal_save_desc">Give your current configuration a name. It will be saved in your browser.</p>
+    <input type="text" id="profileNameInput" placeholder="My Server" maxlength="40">
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('saveProfileModal')" data-i18n="btn_cancel">Cancel</button>
+      <button class="btn btn-primary" id="confirmSaveProfile" data-i18n="btn_save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Help modal -->
+<div class="modal" id="helpModal">
+  <div class="modal-content">
+    <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span data-i18n="modal_help">Keyboard Shortcuts</span></h3>
+    <div style="font-size:.82rem;line-height:2.2;color:var(--tx-d)">
+      <div><kbd style="background:var(--input);padding:2px 8px;border-radius:4px;font-family:var(--mono);font-size:.76rem">Ctrl</kbd> + <kbd style="background:var(--input);padding:2px 8px;border-radius:4px;font-family:var(--mono);font-size:.76rem">Enter</kbd> → <span data-i18n="sc_generate">Generate config</span></div>
+      <div><kbd style="background:var(--input);padding:2px 8px;border-radius:4px;font-family:var(--mono);font-size:.76rem">Ctrl</kbd> + <kbd style="background:var(--input);padding:2px 8px;border-radius:4px;font-family:var(--mono);font-size:.76rem">S</kbd> → <span data-i18n="sc_save">Save profile</span></div>
+      <div><kbd style="background:var(--input);padding:2px 8px;border-radius:4px;font-family:var(--mono);font-size:.76rem">Ctrl</kbd> + <kbd style="background:var(--input);padding:2px 8px;border-radius:4px;font-family:var(--mono);font-size:.76rem">R</kbd> → <span data-i18n="sc_reset">Reset form</span></div>
+      <div style="margin-top:8px;font-size:.74rem;color:var(--tx-f)"><span data-i18n="sc_easter">Type "masterdns" anywhere for a surprise 🎁</span></div>
+    </div>
+    <div class="modal-actions" style="margin-top:18px">
+      <button class="btn btn-primary" onclick="closeModal('helpModal')">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- Easter egg overlay -->
+<div class="egg-overlay" id="eggOverlay">
+  <div>
+    <h2>🎉 MASTERDNS 🎉</h2>
+    <p data-i18n="egg_msg">You found the easter egg! Keep tunneling safely.</p>
+    <p style="margin-top:20px;font-size:.8rem">— SeyedZellollahi</p>
+  </div>
+</div>
 
 <script>
 /* ============================================================
-   I18N — Persian / English / Russian
+   MasterDNS Config Generator v2.0
    ============================================================ */
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+/* ========== I18N ========== */
 const I18N = {
   fa: {
-    subtitle: 'تولید حرفه‌ای کانفیگ کلاینت MasterDnsVPN',
-    hero_title: 'کانفیگ <span>MasterDNS</span> خود را بسازید',
-    hero_desc: 'تمام تنظیمات کلاینت را با دقت و ظاهر حرفه‌ای تنظیم کنید. خروجی مستقیم client_config.toml، client_resolvers.txt و لینک قابل‌استفاده در کلاینت‌های پشتیبانی‌شده.',
-    clients_title: 'کلاینت‌های پشتیبانی‌شده',
-    client_hiddify: 'چندسکویی (Sing-box)',
-    client_mahsang: 'اندروید (مبتنی بر V2Ray)',
-    client_v2rayng: 'اندروید (Xray/V2Ray)',
-    client_streisand: 'iOS / macOS',
-    client_android_name: 'کلاینت‌های اندروید',
-    client_android: 'MDV HN / GG Edition',
-    client_native_name: 'MasterDNS بومی',
-    client_native: 'CLI / TOML config',
+    privacy: '۱۰۰٪ سمت کاربر. کلید رمزنگاری شما هرگز از مرورگر خارج نمی‌شود.',
+    subtitle: 'استودیوی حرفه‌ای کانفیگ کلاینت و سرور',
+    hero_title: '<span>MasterDNS</span> Config Studio v2',
+    hero_desc: 'تولید کانفیگ کلاینت و سرور با پروفایل‌های سخت‌افزاری، تحلیلگر ریزالور، پیش‌نمایش زنده، QR Code و خروجی چندفرمتی — همه در یک فایل.',
+    tab_client: 'کانفیگ کلاینت', tab_server: 'کانفیگ سرور',
+    preset_mobile: 'موبایل', preset_mobile_d: 'اندروید/iOS',
+    preset_desktop: 'دسکتاپ', preset_desktop_d: 'ویندوز/لینوکس/مک',
+    preset_vps: 'VPS سرور', preset_vps_d: 'لینوکس',
+    preset_slow: 'شبکه ضعیف', preset_slow_d: 'پهنای باند کم',
+    preset_latency: 'پینگ بالا', preset_latency_d: 'ماهواره/4G',
+    preset_speed: 'حداکثر سرعت', preset_speed_d: 'شبکه تمیز',
+    profiles: 'پروفایل‌ها:', save_profile: 'ذخیره پروفایل',
     identity_title: 'هویت تونل', tag_required: 'ضروری',
-    domains_label: 'دامنه‌های تونل (DOMAINS)',
-    domains_hint: 'هر دامنه در یک خط. باید دقیقاً با دامنه‌ای که روی سرور تنظیم شده یکسان باشد.',
-    protocol_label: 'نوع پروتکل (PROTOCOL_TYPE)',
+    domains: 'دامنه‌های تونل (DOMAINS)',
+    protocol: 'پروتکل (PROTOCOL_TYPE)', listen_ip: 'آدرس شنود (LISTEN_IP)',
     security_title: 'امنیت و رمزنگاری', tag_key: 'کلیدی',
-    enc_label: 'روش رمزنگاری (DATA_ENCRYPTION_METHOD)',
-    badge_sec: 'امنیت', badge_spd: 'سرعت',
-    base_encode_label: 'رمزگذاری Base (BASE_ENCODE_DATA)',
-    base_encode_hint: 'در صورت تغییر پاسخ‌های DNS توسط ریزالورها، فعال باشد.',
-    key_label: 'کلید رمزنگاری (ENCRYPTION_KEY)',
-    key_hint: 'باید دقیقاً با کلید سمت سرور یکسان باشد. اگر روش رمزنگاری 0 باشد، خالی گذاشتن مجاز است.',
+    enc_method: 'روش رمزنگاری', base_encode: 'رمزگذاری Base',
+    enc_key: 'کلید رمزنگاری', listen_port: 'پورت', socks5_auth: 'احراز هویت SOCKS5',
+    socks5_user: 'نام کاربری', socks5_pass: 'رمز عبور',
     proxy_title: 'پراکسی محلی',
-    listen_ip: 'آدرس شنود (LISTEN_IP)', listen_port: 'پورت شنود (LISTEN_PORT)',
-    socks5_auth: 'احراز هویت SOCKS5 (SOCKS5_AUTH)',
-    socks5_user: 'نام کاربری (SOCKS5_USER)', socks5_pass: 'رمز عبور (SOCKS5_PASS)',
-    resolvers_title: 'ریزالورها', resolvers_label: 'لیست ریزالورها (client_resolvers.txt)',
-    resolvers_hint: 'هر ریزالور در یک خط. فرمت‌های مجاز: IP، IP:PORT، CIDR، CIDR:PORT و خطوط شروع‌شده با # (کامنت).',
-    btn_generate: 'تولید کانفیگ', btn_reset: 'بازنشانی',
-    btn_copy: 'کپی', btn_download: 'دانلود', btn_copy_link: 'کپی لینک',
-    empty_hint: 'هنوز کانفیگی تولید نشده است. تنظیمات را تکمیل کنید و روی «تولید کانفیگ» بزنید.',
-    link_title: 'لینک اشتراک',
+    advanced_title: 'تنظیمات پیشرفته', tag_perf: 'عملکرد',
+    resolvers_title: 'ریزالورها', resolvers: 'لیست ریزالورها',
+    resolvers_hint: 'هر ریزالور در یک خط: IP، IP:PORT، CIDR، CIDR:PORT.',
+    analyze: 'تحلیل ریزالورها', add_public: 'افزودن ریزالور عمومی',
+    btn_generate: 'تولید کانفیگ', btn_reset: 'بازنشانی', btn_random: 'تولید تصادفی',
+    live_preview: 'پیش‌نمایش زنده',
+    empty_hint: 'هنوز کانفیگی تولید نشده است. فرم را پر کنید و «تولید» را بزنید.',
+    btn_copy: 'کپی', btn_download: 'دانلود', btn_share_url: 'لینک اشتراک',
+    qr_hint: 'با موبایل خود اسکن کنید تا کانفیگ مستقیم ایمپورت شود.',
     footer_dev: 'طراحی و توسعه توسط',
-    toast_generated: 'کانفیگ با موفقیت تولید شد.',
-    toast_reset: 'فرم بازنشانی شد.',
-    toast_copied: 'کپی شد.',
-    toast_downloaded: 'دانلود شد.',
-    toast_need_domain: 'حداقل یک دامنه وارد کنید.',
-    toast_bad_domain: 'دامنه معتبر به نظر نمی‌رسد.',
-    toast_need_key: 'برای روش رمزنگاری انتخاب‌شده، وارد کردن کلید الزامی است.',
-    toast_bad_port: 'پورت شنود باید بین 1 تا 65535 باشد.'
+    modal_save: 'ذخیره پروفایل', modal_save_desc: 'یک نام برای پروفایل فعلی انتخاب کنید. در مرورگر ذخیره می‌شود.',
+    modal_help: 'میانبرهای صفحه‌کلید',
+    btn_cancel: 'لغو', btn_save: 'ذخیره',
+    sc_generate: 'تولید کانفیگ', sc_save: 'ذخیره پروفایل', sc_reset: 'بازنشانی',
+    sc_easter: 'کلمه "masterdns" را تایپ کنید تا سورپرایز ببینید 🎁',
+    egg_msg: 'ایستر اگ را پیدا کردید! با امنیت تونل بزنید.',
+    toast_generated: 'کانفیگ تولید شد.', toast_reset: 'فرم بازنشانی شد.',
+    toast_copied: 'کپی شد.', toast_downloaded: 'دانلود شد.',
+    toast_need_domain: 'حداقل یک دامنه وارد کنید.', toast_bad_domain: 'دامنه معتبر نیست.',
+    toast_need_key: 'کلید رمزنگاری الزامی است.', toast_bad_port: 'پورت باید 1-65535 باشد.',
+    toast_profile_saved: 'پروفایل ذخیره شد.', toast_profile_loaded: 'پروفایل بارگذاری شد.',
+    toast_profile_deleted: 'پروفایل حذف شد.', toast_url_copied: 'لینک کپی شد!',
+    toast_url_too_long: 'کانفیگ برای URL خیلی بزرگ است.', toast_no_profiles: 'هنوز پروفایلی ذخیره نشده.'
   },
   en: {
-    subtitle: 'Professional client config generator for MasterDnsVPN',
-    hero_title: 'Build your <span>MasterDNS</span> config',
-    hero_desc: 'Configure every client option with precision. Direct output: client_config.toml, client_resolvers.txt, and a share link for supported clients.',
-    clients_title: 'Supported Clients',
-    client_hiddify: 'Multi-platform (Sing-box)',
-    client_mahsang: 'Android (V2Ray-based)',
-    client_v2rayng: 'Android (Xray/V2Ray)',
-    client_streisand: 'iOS / macOS',
-    client_android_name: 'Android Clients',
-    client_android: 'MDV HN / GG Edition',
-    client_native_name: 'Native MasterDNS',
-    client_native: 'CLI / TOML config',
+    privacy: '100% client-side. Your encryption key never leaves your browser.',
+    subtitle: 'Professional client & server config studio',
+    hero_title: '<span>MasterDNS</span> Config Studio v2',
+    hero_desc: 'Client & server config generation with hardware presets, resolver analyzer, live preview, QR codes and multi-format export — all in one file.',
+    tab_client: 'Client Config', tab_server: 'Server Config',
+    preset_mobile: 'Mobile', preset_mobile_d: 'Android/iOS',
+    preset_desktop: 'Desktop', preset_desktop_d: 'Win/Linux/Mac',
+    preset_vps: 'VPS Server', preset_vps_d: 'Linux',
+    preset_slow: 'Low BW', preset_slow_d: 'Weak network',
+    preset_latency: 'High Ping', preset_latency_d: 'Satellite/4G',
+    preset_speed: 'Max Speed', preset_speed_d: 'Clean network',
+    profiles: 'Profiles:', save_profile: 'Save Profile',
     identity_title: 'Tunnel Identity', tag_required: 'Required',
-    domains_label: 'Tunnel Domains (DOMAINS)',
-    domains_hint: 'One domain per line. Must match exactly the domain configured on the server.',
-    protocol_label: 'Protocol Type (PROTOCOL_TYPE)',
+    domains: 'Tunnel Domains (DOMAINS)',
+    protocol: 'Protocol (PROTOCOL_TYPE)', listen_ip: 'Listen IP (LISTEN_IP)',
     security_title: 'Security & Encryption', tag_key: 'Key',
-    enc_label: 'Encryption Method (DATA_ENCRYPTION_METHOD)',
-    badge_sec: 'Security', badge_spd: 'Speed',
-    base_encode_label: 'Base Encode Data (BASE_ENCODE_DATA)',
-    base_encode_hint: 'Enable if resolvers modify DNS responses.',
-    key_label: 'Encryption Key (ENCRYPTION_KEY)',
-    key_hint: 'Must match the server key exactly. Not required if method is 0.',
+    enc_method: 'Encryption Method', base_encode: 'Base Encode',
+    enc_key: 'Encryption Key', listen_port: 'Port', socks5_auth: 'SOCKS5 Auth',
+    socks5_user: 'User', socks5_pass: 'Pass',
     proxy_title: 'Local Proxy',
-    listen_ip: 'Listen IP (LISTEN_IP)', listen_port: 'Listen Port (LISTEN_PORT)',
-    socks5_auth: 'SOCKS5 Auth (SOCKS5_AUTH)',
-    socks5_user: 'SOCKS5 User (SOCKS5_USER)', socks5_pass: 'SOCKS5 Pass (SOCKS5_PASS)',
-    resolvers_title: 'Resolvers', resolvers_label: 'Resolver List (client_resolvers.txt)',
-    resolvers_hint: 'One resolver per line. Accepted: IP, IP:PORT, CIDR, CIDR:PORT, and lines starting with # (comments).',
-    btn_generate: 'Generate Config', btn_reset: 'Reset',
-    btn_copy: 'Copy', btn_download: 'Download', btn_copy_link: 'Copy Link',
-    empty_hint: 'No config generated yet. Fill in the settings and click "Generate Config".',
-    link_title: 'Share Link',
+    advanced_title: 'Advanced Tuning', tag_perf: 'Performance',
+    resolvers_title: 'Resolvers', resolvers: 'Resolver List',
+    resolvers_hint: 'One resolver per line: IP, IP:PORT, CIDR, CIDR:PORT.',
+    analyze: 'Analyze Resolvers', add_public: 'Add Public Resolvers',
+    btn_generate: 'Generate', btn_reset: 'Reset', btn_random: 'Randomize',
+    live_preview: 'Live Preview',
+    empty_hint: 'No config generated yet. Fill the form and click Generate.',
+    btn_copy: 'Copy', btn_download: 'Download', btn_share_url: 'Share URL',
+    qr_hint: 'Scan with your phone to import the config directly.',
     footer_dev: 'Designed & developed by',
-    toast_generated: 'Config generated successfully.',
-    toast_reset: 'Form reset.',
-    toast_copied: 'Copied.',
-    toast_downloaded: 'Downloaded.',
-    toast_need_domain: 'Please enter at least one domain.',
-    toast_bad_domain: 'Domain looks invalid.',
-    toast_need_key: 'An encryption key is required for the selected method.',
-    toast_bad_port: 'Listen port must be between 1 and 65535.'
+    modal_save: 'Save Profile', modal_save_desc: 'Give your current configuration a name. It will be saved in your browser.',
+    modal_help: 'Keyboard Shortcuts',
+    btn_cancel: 'Cancel', btn_save: 'Save',
+    sc_generate: 'Generate config', sc_save: 'Save profile', sc_reset: 'Reset form',
+    sc_easter: 'Type "masterdns" anywhere for a surprise 🎁',
+    egg_msg: 'You found the easter egg! Keep tunneling safely.',
+    toast_generated: 'Config generated.', toast_reset: 'Form reset.',
+    toast_copied: 'Copied.', toast_downloaded: 'Downloaded.',
+    toast_need_domain: 'Enter at least one domain.', toast_bad_domain: 'Domain looks invalid.',
+    toast_need_key: 'Encryption key is required.', toast_bad_port: 'Port must be 1-65535.',
+    toast_profile_saved: 'Profile saved.', toast_profile_loaded: 'Profile loaded.',
+    toast_profile_deleted: 'Profile deleted.', toast_url_copied: 'Link copied!',
+    toast_url_too_long: 'Config too large for URL.', toast_no_profiles: 'No profiles saved yet.'
   },
   ru: {
-    subtitle: 'Профессиональный генератор конфигурации клиента MasterDnsVPN',
-    hero_title: 'Создайте конфигурацию <span>MasterDNS</span>',
-    hero_desc: 'Настройте все параметры клиента. Прямой вывод: client_config.toml, client_resolvers.txt и ссылка для поддерживаемых клиентов.',
-    clients_title: 'Поддерживаемые клиенты',
-    client_hiddify: 'Мультиплатформа (Sing-box)',
-    client_mahsang: 'Android (на базе V2Ray)',
-    client_v2rayng: 'Android (Xray/V2Ray)',
-    client_streisand: 'iOS / macOS',
-    client_android_name: 'Android-клиенты',
-    client_android: 'MDV HN / GG Edition',
-    client_native_name: 'Нативный MasterDNS',
-    client_native: 'CLI / TOML config',
+    privacy: '100% на стороне клиента. Ваш ключ шифрования никогда не покидает браузер.',
+    subtitle: 'Профессиональная студия конфигурации клиента и сервера',
+    hero_title: '<span>MasterDNS</span> Config Studio v2',
+    hero_desc: 'Генерация конфигов клиента и сервера с пресетами оборудования, анализатором резолверов, живым превью, QR-кодами и мультиформатным экспортом — всё в одном файле.',
+    tab_client: 'Конфиг клиента', tab_server: 'Конфиг сервера',
+    preset_mobile: 'Мобильный', preset_mobile_d: 'Android/iOS',
+    preset_desktop: 'Десктоп', preset_desktop_d: 'Win/Linux/Mac',
+    preset_vps: 'VPS сервер', preset_vps_d: 'Linux',
+    preset_slow: 'Слабый канал', preset_slow_d: 'Плохая сеть',
+    preset_latency: 'Высокий пинг', preset_latency_d: 'Спутник/4G',
+    preset_speed: 'Макс. скорость', preset_speed_d: 'Чистая сеть',
+    profiles: 'Профили:', save_profile: 'Сохранить профиль',
     identity_title: 'Идентификация туннеля', tag_required: 'Обязательно',
-    domains_label: 'Домены туннеля (DOMAINS)',
-    domains_hint: 'Один домен в строке. Должен точно совпадать с доменом на сервере.',
-    protocol_label: 'Тип протокола (PROTOCOL_TYPE)',
+    domains: 'Домены туннеля (DOMAINS)',
+    protocol: 'Протокол (PROTOCOL_TYPE)', listen_ip: 'IP прослушивания (LISTEN_IP)',
     security_title: 'Безопасность и шифрование', tag_key: 'Ключ',
-    enc_label: 'Метод шифрования (DATA_ENCRYPTION_METHOD)',
-    badge_sec: 'Безопасность', badge_spd: 'Скорость',
-    base_encode_label: 'Base Encode (BASE_ENCODE_DATA)',
-    base_encode_hint: 'Включите, если резолверы изменяют DNS-ответы.',
-    key_label: 'Ключ шифрования (ENCRYPTION_KEY)',
-    key_hint: 'Должен точно совпадать с ключом сервера. Не требуется при методе 0.',
+    enc_method: 'Метод шифрования', base_encode: 'Base Encode',
+    enc_key: 'Ключ шифрования', listen_port: 'Порт', socks5_auth: 'SOCKS5 Auth',
+    socks5_user: 'Пользователь', socks5_pass: 'Пароль',
     proxy_title: 'Локальный прокси',
-    listen_ip: 'IP прослушивания (LISTEN_IP)', listen_port: 'Порт (LISTEN_PORT)',
-    socks5_auth: 'Аутентификация SOCKS5 (SOCKS5_AUTH)',
-    socks5_user: 'Пользователь SOCKS5 (SOCKS5_USER)', socks5_pass: 'Пароль SOCKS5 (SOCKS5_PASS)',
-    resolvers_title: 'Резолверы', resolvers_label: 'Список резолверов (client_resolvers.txt)',
-    resolvers_hint: 'Один резолвер в строке. Форматы: IP, IP:PORT, CIDR, CIDR:PORT, строки с # (комментарии).',
-    btn_generate: 'Создать конфиг', btn_reset: 'Сбросить',
-    btn_copy: 'Копировать', btn_download: 'Скачать', btn_copy_link: 'Копировать ссылку',
-    empty_hint: 'Конфигурация ещё не создана. Заполните настройки и нажмите «Создать конфиг».',
-    link_title: 'Ссылка для分享',
+    advanced_title: 'Расширенные настройки', tag_perf: 'Производительность',
+    resolvers_title: 'Резолверы', resolvers: 'Список резолверов',
+    resolvers_hint: 'Один резолвер в строке: IP, IP:PORT, CIDR, CIDR:PORT.',
+    analyze: 'Анализ резолверов', add_public: 'Добавить публичные',
+    btn_generate: 'Создать', btn_reset: 'Сбросить', btn_random: 'Случайно',
+    live_preview: 'Живой просмотр',
+    empty_hint: 'Конфигурация ещё не создана. Заполните форму и нажмите «Создать».',
+    btn_copy: 'Копировать', btn_download: 'Скачать', btn_share_url: 'Поделиться',
+    qr_hint: 'Отсканируйте телефоном, чтобы импортировать конфиг.',
     footer_dev: 'Разработано',
-    toast_generated: 'Конфигурация успешно создана.',
-    toast_reset: 'Форма сброшена.',
-    toast_copied: 'Скопировано.',
-    toast_downloaded: 'Скачано.',
-    toast_need_domain: 'Введите хотя бы один домен.',
-    toast_bad_domain: 'Домен выглядит неверным.',
-    toast_need_key: 'Для выбранного метода требуется ключ шифрования.',
-    toast_bad_port: 'Порт должен быть от 1 до 65535.'
+    modal_save: 'Сохранить профиль', modal_save_desc: 'Дайте имя текущей конфигурации. Сохранится в браузере.',
+    modal_help: 'Горячие клавиши',
+    btn_cancel: 'Отмена', btn_save: 'Сохранить',
+    sc_generate: 'Создать конфиг', sc_save: 'Сохранить профиль', sc_reset: 'Сбросить форму',
+    sc_easter: 'Введите "masterdns" для сюрприза 🎁',
+    egg_msg: 'Вы нашли пасхалку! Продолжайте туннелировать безопасно.',
+    toast_generated: 'Конфиг создан.', toast_reset: 'Форма сброшена.',
+    toast_copied: 'Скопировано.', toast_downloaded: 'Скачано.',
+    toast_need_domain: 'Введите хотя бы один домен.', toast_bad_domain: 'Домен невалиден.',
+    toast_need_key: 'Требуется ключ шифрования.', toast_bad_port: 'Порт 1-65535.',
+    toast_profile_saved: 'Профиль сохранён.', toast_profile_loaded: 'Профиль загружен.',
+    toast_profile_deleted: 'Профиль удалён.', toast_url_copied: 'Ссылка скопирована!',
+    toast_url_too_long: 'Конфиг слишком велик для URL.', toast_no_profiles: 'Профилей пока нет.'
   }
 };
 
-let currentLang = 'fa';
+let currentLang = localStorage.getItem('mdg-lang') || 'fa';
+let currentMode = 'client';
+let currentFormat = 'toml';
+let currentTheme = localStorage.getItem('mdg-theme') || 'auto';
+let lastGeneratedToml = '';
+let lastGeneratedData = null;
+
+const t = k => I18N[currentLang][k] || k;
+
+/* ========== TOAST ========== */
+let toastTimer;
+function toast(msg, type = 'ok') {
+  clearTimeout(toastTimer);
+  const el = $('#toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (type === 'err' ? ' err' : type === 'warn' ? ' warn' : '');
+  toastTimer = setTimeout(() => el.className = 'toast', 2600);
+}
 
 /* ========== LANGUAGE ========== */
 function setLang(lang) {
   currentLang = lang;
-  const isRtl = lang === 'fa';
-  document.documentElement.lang = lang;
-  document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
-
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    const key = el.getAttribute('data-i18n');
-    if (I18N[lang][key]) el.innerHTML = I18N[lang][key];
-  });
-
-  document.querySelectorAll('#langGroup .ctrl-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.lang === lang);
-  });
-
-  // Update select option labels for protocol
-  const protocolSelect = document.getElementById('protocolType');
-  const opts = {
-    fa: ['SOCKS5 — پراکسی SOCKS5 (پیشنهادی)', 'TCP — فوروارد به مقصد ثابت'],
-    en: ['SOCKS5 — SOCKS5 proxy (recommended)', 'TCP — forward to fixed destination'],
-    ru: ['SOCKS5 — прокси SOCKS5 (рекомендуется)', 'TCP — перенаправление на фиксированный адрес']
-  };
-  protocolSelect.options[0].textContent = opts[lang][0];
-  protocolSelect.options[1].textContent = opts[lang][1];
-
   localStorage.setItem('mdg-lang', lang);
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+  $$('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n;
+    if (I18N[lang][k]) el.innerHTML = I18N[lang][k];
+  });
+  $$('#langGroup button').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+  updateLivePreview();
 }
 
 /* ========== THEME ========== */
-function applyTheme(theme) {
+function applyTheme(mode) {
+  currentTheme = mode;
+  localStorage.setItem('mdg-theme', mode);
   const root = document.documentElement;
-  if (theme === 'auto') {
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    root.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+  if (mode === 'auto') {
+    root.setAttribute('data-theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   } else {
-    root.setAttribute('data-theme', theme);
+    root.setAttribute('data-theme', mode);
   }
-  document.querySelectorAll('[data-theme-btn]').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.themeBtn === theme);
-  });
-  localStorage.setItem('mdg-theme', theme);
+  $$('#themeGroup button').forEach(b => b.classList.toggle('active', b.dataset.themeBtn === mode));
 }
-
-function setTheme(theme) { applyTheme(theme); }
-
-// Auto-detect system theme changes when in auto mode
-const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
-darkQuery.addEventListener('change', () => {
-  if ((localStorage.getItem('mdg-theme') || 'auto') === 'auto') applyTheme('auto');
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  if (currentTheme === 'auto') applyTheme('auto');
 });
 
-/* ============================================================
-   APP LOGIC
-   ============================================================ */
-const $ = id => document.getElementById(id);
-const els = {
-  domains: $('domains'), protocolType: $('protocolType'), encryptionMethod: $('encryptionMethod'),
-  encryptionKey: $('encryptionKey'), baseEncodeData: $('baseEncodeData'),
-  listenIp: $('listenIp'), listenPort: $('listenPort'), socks5Auth: $('socks5Auth'),
-  socks5User: $('socks5User'), socks5Pass: $('socks5Pass'), resolvers: $('resolvers'),
-  generateBtn: $('generateBtn'), resetBtn: $('resetBtn'),
-  tomlOutput: $('tomlOutput'), resolversOutput: $('resolversOutput'), linkOutput: $('linkOutput'),
-  tomlCard: $('tomlCard'), resolversCard: $('resolversCard'), linkCard: $('linkCard'),
-  emptyHint: $('emptyHint'), keyReq: $('keyReq'), toast: $('toast')
-};
-
-let toastTimer = null;
-function showToast(msg, isError) {
-  clearTimeout(toastTimer);
-  els.toast.textContent = msg;
-  els.toast.className = 'toast show' + (isError ? ' error' : '');
-  toastTimer = setTimeout(() => { els.toast.className = 'toast'; }, 2600);
+/* ========== MODE ========== */
+function setMode(mode) {
+  currentMode = mode;
+  $$('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  $$('[data-mode]').forEach(el => {
+    if (el.classList.contains('mode-tab')) return;
+    el.style.display = (el.dataset.mode === mode) ? '' : 'none';
+  });
+  // Reset format if not compatible
+  if (mode === 'server' && ['resolvers','link','qr','bat'].includes(currentFormat)) currentFormat = 'toml';
+  updateFormatTabs();
+  updateLivePreview();
+  if (lastGeneratedData) renderOutput();
 }
 
-function escapeTomlString(str) {
-  return String(str).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-}
-function parseDomains(raw) {
-  return raw.split('\n').map(d => d.trim().toLowerCase()).filter(d => d.length > 0);
-}
-function parseResolvers(raw) {
-  return raw.split('\n').map(r => r.trim()).filter(r => r.length > 0);
+/* ========== FORMAT TABS ========== */
+function updateFormatTabs() {
+  $$('#outTabs button').forEach(b => {
+    b.classList.toggle('active', b.dataset.fmt === currentFormat);
+    b.style.display = (b.dataset.mode && b.dataset.mode !== currentMode) ? 'none' : '';
+  });
 }
 
-function t(key) { return I18N[currentLang][key] || key; }
-
-function updateKeyRequirement() {
-  const method = parseInt(els.encryptionMethod.value, 10);
-  els.keyReq.style.display = (method === 0) ? 'none' : 'inline';
+function setFormat(fmt) {
+  currentFormat = fmt;
+  updateFormatTabs();
+  if (lastGeneratedData) renderOutput();
 }
-els.encryptionMethod.addEventListener('change', updateKeyRequirement);
 
-function validate() {
-  const domains = parseDomains(els.domains.value);
-  const key = els.encryptionKey.value.trim();
-  const method = parseInt(els.encryptionMethod.value, 10);
+/* ========== FORM STATE ========== */
+function collectState() {
+  return {
+    mode: currentMode,
+    domains: $('#f_domains').value,
+    protocol: $('#f_protocol')?.value || 'SOCKS5',
+    serverIp: $('#f_server_ip')?.value || '0.0.0.0',
+    method: parseInt($('#f_method').value, 10),
+    baseEncode: $('#f_base').value,
+    key: $('#f_key').value,
+    listenIp: $('#f_listen_ip')?.value || '127.0.0.1',
+    listenPort: parseInt($('#f_listen_port')?.value, 10) || 18000,
+    auth: $('#f_auth')?.value || 'false',
+    user: $('#f_user')?.value || 'master_dns_vpn',
+    pass: $('#f_pass')?.value || 'master_dns_vpn',
+    bal: parseInt($('#f_bal').value, 10) || 9,
+    window: parseInt($('#f_window').value, 10) || 600,
+    dup: parseInt($('#f_dup').value, 10) || 2,
+    sdup: parseInt($('#f_sdup').value, 10) || 2,
+    mtuMax: parseInt($('#f_mtu_max').value, 10) || 150,
+    mtuMin: parseInt($('#f_mtu_min').value, 10) || 38,
+    resolvers: $('#f_resolvers')?.value || ''
+  };
+}
 
-  if (domains.length === 0) { showToast(t('toast_need_domain'), true); els.domains.focus(); return false; }
-  const domainRegex = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
-  for (const d of domains) {
-    if (!domainRegex.test(d)) { showToast(t('toast_bad_domain') + ' «' + d + '»', true); return false; }
-  }
-  if (method !== 0 && key.length === 0) { showToast(t('toast_need_key'), true); els.encryptionKey.focus(); return false; }
-  const port = parseInt(els.listenPort.value, 10);
-  if (isNaN(port) || port < 1 || port > 65535) { showToast(t('toast_bad_port'), true); return false; }
+function applyState(s) {
+  if (s.mode && s.mode !== currentMode) setMode(s.mode);
+  if ($('#f_domains')) $('#f_domains').value = s.domains || '';
+  if ($('#f_protocol') && s.protocol) $('#f_protocol').value = s.protocol;
+  if ($('#f_server_ip') && s.serverIp) $('#f_server_ip').value = s.serverIp;
+  if ($('#f_method')) $('#f_method').value = s.method ?? 1;
+  if ($('#f_base')) $('#f_base').value = s.baseEncode || 'true';
+  if ($('#f_key')) $('#f_key').value = s.key || '';
+  if ($('#f_listen_ip') && s.listenIp) $('#f_listen_ip').value = s.listenIp;
+  if ($('#f_listen_port') && s.listenPort) $('#f_listen_port').value = s.listenPort;
+  if ($('#f_auth') && s.auth) $('#f_auth').value = s.auth;
+  if ($('#f_user') && s.user) $('#f_user').value = s.user;
+  if ($('#f_pass') && s.pass) $('#f_pass').value = s.pass;
+  if ($('#f_bal') && s.bal != null) $('#f_bal').value = s.bal;
+  if ($('#f_window') && s.window) $('#f_window').value = s.window;
+  if ($('#f_dup') && s.dup) $('#f_dup').value = s.dup;
+  if ($('#f_sdup') && s.sdup) $('#f_sdup').value = s.sdup;
+  if ($('#f_mtu_max') && s.mtuMax) $('#f_mtu_max').value = s.mtuMax;
+  if ($('#f_mtu_min') && s.mtuMin) $('#f_mtu_min').value = s.mtuMin;
+  if ($('#f_resolvers') && s.resolvers != null) $('#f_resolvers').value = s.resolvers;
+  updateKeyReq();
+  updateLivePreview();
+}
+
+/* ========== VALIDATION ========== */
+function validate(state) {
+  const domains = state.domains.split('\n').map(d => d.trim().toLowerCase()).filter(Boolean);
+  if (domains.length === 0) { toast(t('toast_need_domain'), 'err'); return false; }
+  const rx = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
+  for (const d of domains) if (!rx.test(d)) { toast(t('toast_bad_domain') + ' ' + d, 'err'); return false; }
+  if (state.method !== 0 && !state.key.trim()) { toast(t('toast_need_key'), 'err'); return false; }
+  if (state.mode === 'client' && (state.listenPort < 1 || state.listenPort > 65535)) { toast(t('toast_bad_port'), 'err'); return false; }
   return true;
 }
 
-/* ---------- TOML ---------- */
-function buildToml() {
-  const domains = parseDomains(els.domains.value);
-  const method = parseInt(els.encryptionMethod.value, 10);
-  const key = els.encryptionKey.value.trim();
-  const baseEncode = els.baseEncodeData.value;
-  const protocol = els.protocolType.value;
-  const listenIp = els.listenIp.value.trim() || '127.0.0.1';
-  const listenPort = parseInt(els.listenPort.value, 10) || 18000;
-  const socks5Auth = els.socks5Auth.value;
-  const socks5User = els.socks5User.value.trim() || 'master_dns_vpn';
-  const socks5Pass = els.socks5Pass.value.trim() || 'master_dns_vpn';
+/* ========== CONFIG BUILDERS ========== */
+const esc = s => String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
 
-  const L = [];
-  L.push('# =============================================');
-  L.push('# MasterDnsVPN Client Configuration');
-  L.push('# Generated by MasterDNS Config Generator');
-  L.push('# Developer: SeyedZellollahi');
-  L.push('# GitHub: https://github.com/SeyedZellollahi');
-  L.push('# =============================================');
-  L.push('');
-  L.push('# ---------- Tunnel Identity ----------');
-  L.push('PROTOCOL_TYPE = "' + escapeTomlString(protocol) + '"');
-  L.push('DOMAINS = [');
-  domains.forEach(d => L.push('    "' + escapeTomlString(d) + '",'));
-  L.push(']');
-  L.push('');
-  L.push('# ---------- Security ----------');
-  L.push('DATA_ENCRYPTION_METHOD = ' + method);
-  L.push('ENCRYPTION_KEY = "' + escapeTomlString(key) + '"');
-  L.push('BASE_ENCODE_DATA = ' + baseEncode);
-  L.push('');
-  L.push('# ---------- Local Proxy ----------');
-  L.push('LISTEN_IP = "' + escapeTomlString(listenIp) + '"');
-  L.push('LISTEN_PORT = ' + listenPort);
-  L.push('SOCKS5_AUTH = ' + socks5Auth);
-  L.push('SOCKS5_USER = "' + escapeTomlString(socks5User) + '"');
-  L.push('SOCKS5_PASS = "' + escapeTomlString(socks5Pass) + '"');
-  L.push('');
-  L.push('# ---------- Resolver Settings ----------');
-  L.push('RESOLVER_BALANCING_STRATEGY = 9');
-  L.push('PACKET_DUPLICATION_COUNT = 2');
-  L.push('SETUP_PACKET_DUPLICATION_COUNT = 2');
-  L.push('');
-  L.push('# =============================================');
-  L.push('# Resolvers are placed in client_resolvers.txt');
-  L.push('# =============================================');
+function buildClientToml(s) {
+  const domains = s.domains.split('\n').map(d => d.trim().toLowerCase()).filter(Boolean);
+  const L = [
+    '# =============================================',
+    '# MasterDnsVPN Client Configuration',
+    '# Generated by MasterDNS Config Generator v2',
+    '# Developer: SeyedZellollahi',
+    '# GitHub: https://github.com/SeyedZellollahi',
+    '# =============================================',
+    '',
+    'PROTOCOL_TYPE = "' + esc(s.protocol) + '"',
+    'DOMAINS = [',
+    ...domains.map(d => '    "' + esc(d) + '",'),
+    ']',
+    '',
+    'DATA_ENCRYPTION_METHOD = ' + s.method,
+    'ENCRYPTION_KEY = "' + esc(s.key) + '"',
+    'BASE_ENCODE_DATA = ' + s.baseEncode,
+    '',
+    'LISTEN_IP = "' + esc(s.listenIp) + '"',
+    'LISTEN_PORT = ' + s.listenPort,
+    'SOCKS5_AUTH = ' + s.auth,
+    'SOCKS5_USER = "' + esc(s.user) + '"',
+    'SOCKS5_PASS = "' + esc(s.pass) + '"',
+    '',
+    'RESOLVER_BALANCING_STRATEGY = ' + s.bal,
+    'ARQ_WINDOW_SIZE = ' + s.window,
+    'PACKET_DUPLICATION_COUNT = ' + s.dup,
+    'SETUP_PACKET_DUPLICATION_COUNT = ' + s.sdup,
+    'MAX_UPLOAD_MTU = ' + s.mtuMax,
+    'MIN_UPLOAD_MTU = ' + s.mtuMin,
+    '',
+    '# Resolvers: see client_resolvers.txt'
+  ];
   return L.join('\n');
 }
 
-function buildResolversText() {
-  const resolvers = parseResolvers(els.resolvers.value);
+function buildServerToml(s) {
+  const domains = s.domains.split('\n').map(d => d.trim().toLowerCase()).filter(Boolean);
+  const L = [
+    '# =============================================',
+    '# MasterDnsVPN Server Configuration',
+    '# Generated by MasterDNS Config Generator v2',
+    '# Developer: SeyedZellollahi',
+    '# =============================================',
+    '',
+    'LISTEN_IP = "' + esc(s.serverIp) + '"',
+    'LISTEN_PORT = 53',
+    '',
+    'DOMAINS = [',
+    ...domains.map(d => '    "' + esc(d) + '",'),
+    ']',
+    '',
+    'DATA_ENCRYPTION_METHOD = ' + s.method,
+    'ENCRYPTION_KEY = "' + esc(s.key) + '"',
+    'BASE_ENCODE_DATA = ' + s.baseEncode,
+    '',
+    'ARQ_WINDOW_SIZE = ' + (s.window + 200),
+    'PACKET_DUPLICATION_COUNT = ' + s.dup,
+    'SETUP_PACKET_DUPLICATION_COUNT = ' + s.sdup,
+    'MAX_UPLOAD_MTU = ' + s.mtuMax,
+    'MIN_UPLOAD_MTU = ' + s.mtuMin,
+    '',
+    '# Resolvers handled by upstream DNS'
+  ];
+  return L.join('\n');
+}
+
+function buildJSON(s) {
+  const domains = s.domains.split('\n').map(d => d.trim().toLowerCase()).filter(Boolean);
+  const data = s.mode === 'client' ? {
+    PROTOCOL_TYPE: s.protocol,
+    DOMAINS: domains,
+    DATA_ENCRYPTION_METHOD: s.method,
+    ENCRYPTION_KEY: s.key,
+    BASE_ENCODE_DATA: s.baseEncode === 'true',
+    LISTEN_IP: s.listenIp, LISTEN_PORT: s.listenPort,
+    SOCKS5_AUTH: s.auth === 'true', SOCKS5_USER: s.user, SOCKS5_PASS: s.pass,
+    RESOLVER_BALANCING_STRATEGY: s.bal, ARQ_WINDOW_SIZE: s.window,
+    PACKET_DUPLICATION_COUNT: s.dup, SETUP_PACKET_DUPLICATION_COUNT: s.sdup,
+    MAX_UPLOAD_MTU: s.mtuMax, MIN_UPLOAD_MTU: s.mtuMin
+  } : {
+    LISTEN_IP: s.serverIp, LISTEN_PORT: 53, DOMAINS: domains,
+    DATA_ENCRYPTION_METHOD: s.method, ENCRYPTION_KEY: s.key,
+    BASE_ENCODE_DATA: s.baseEncode === 'true',
+    ARQ_WINDOW_SIZE: s.window + 200,
+    PACKET_DUPLICATION_COUNT: s.dup, SETUP_PACKET_DUPLICATION_COUNT: s.sdup,
+    MAX_UPLOAD_MTU: s.mtuMax, MIN_UPLOAD_MTU: s.mtuMin
+  };
+  return JSON.stringify(data, null, 2);
+}
+
+function buildYAML(s) {
+  const domains = s.domains.split('\n').map(d => d.trim().toLowerCase()).filter(Boolean);
+  const L = ['# MasterDNS Config (YAML)'];
+  if (s.mode === 'client') {
+    L.push(`PROTOCOL_TYPE: ${s.protocol}`, 'DOMAINS:');
+    domains.forEach(d => L.push(`  - ${d}`));
+    L.push(`DATA_ENCRYPTION_METHOD: ${s.method}`, `ENCRYPTION_KEY: "${s.key}"`,
+      `BASE_ENCODE_DATA: ${s.baseEncode}`, `LISTEN_IP: ${s.listenIp}`, `LISTEN_PORT: ${s.listenPort}`,
+      `SOCKS5_AUTH: ${s.auth}`, `SOCKS5_USER: ${s.user}`, `SOCKS5_PASS: ${s.pass}`,
+      `RESOLVER_BALANCING_STRATEGY: ${s.bal}`, `ARQ_WINDOW_SIZE: ${s.window}`,
+      `PACKET_DUPLICATION_COUNT: ${s.dup}`, `SETUP_PACKET_DUPLICATION_COUNT: ${s.sdup}`,
+      `MAX_UPLOAD_MTU: ${s.mtuMax}`, `MIN_UPLOAD_MTU: ${s.mtuMin}`);
+  } else {
+    L.push(`LISTEN_IP: ${s.serverIp}`, `LISTEN_PORT: 53`, 'DOMAINS:');
+    domains.forEach(d => L.push(`  - ${d}`));
+    L.push(`DATA_ENCRYPTION_METHOD: ${s.method}`, `ENCRYPTION_KEY: "${s.key}"`,
+      `ARQ_WINDOW_SIZE: ${s.window + 200}`, `PACKET_DUPLICATION_COUNT: ${s.dup}`);
+  }
+  return L.join('\n');
+}
+
+function buildShell(s) {
+  return `#!/usr/bin/env bash
+# MasterDNS Auto-Start Script (Generated by MasterDNS Config Generator v2)
+# Developer: SeyedZellollahi — github.com/SeyedZellollahi
+set -e
+DIR="$(cd "$(dirname "$0")" && pwd)"
+echo "[MasterDNS] Working directory: $DIR"
+if [ ! -f "$DIR/client_config.toml" ]; then
+  echo "ERROR: client_config.toml not found in $DIR" >&2
+  exit 1
+fi
+echo "[MasterDNS] Starting tunnel..."
+exec "$DIR/MasterDnsVPN" --config "$DIR/client_config.toml"
+`;
+}
+
+function buildBat(s) {
+  return `@echo off
+REM MasterDNS Auto-Start Script (Generated by MasterDNS Config Generator v2)
+REM Developer: SeyedZellollahi — github.com/SeyedZellollahi
+cd /d "%~dp0"
+if not exist "client_config.toml" (
+  echo ERROR: client_config.toml not found!
+  pause
+  exit /b 1
+)
+echo [MasterDNS] Starting tunnel...
+MasterDnsVPN.exe --config client_config.toml
+pause
+`;
+}
+
+function buildResolvers(s) {
+  const lines = s.resolvers.split('\n').map(l => l.trim()).filter(Boolean);
   const header = [
     '# MasterDnsVPN Client Resolvers',
-    '# Generated by MasterDNS Config Generator',
+    '# Generated by MasterDNS Config Generator v2',
     '# Developer: SeyedZellollahi — github.com/SeyedZellollahi',
     '# ------------------------------------------'
   ];
-  if (resolvers.length === 0) {
-    return header.concat(['# No resolvers entered.', '# You can add public resolvers like 1.1.1.1 and 8.8.8.8.']).join('\n');
-  }
-  return header.concat(resolvers).join('\n');
+  if (lines.length === 0) return header.concat(['# No resolvers.', '# Add public resolvers like 1.1.1.1, 8.8.8.8']).join('\n');
+  return header.concat(lines).join('\n');
 }
 
-function buildShareLink() {
-  const domains = parseDomains(els.domains.value);
-  const method = parseInt(els.encryptionMethod.value, 10);
-  const key = els.encryptionKey.value.trim();
-  const baseEncode = els.baseEncodeData.value;
-  const protocol = els.protocolType.value;
-  const resolvers = parseResolvers(els.resolvers.value);
-  const listenIp = els.listenIp.value.trim() || '127.0.0.1';
-  const listenPort = parseInt(els.listenPort.value, 10) || 18000;
-
+function buildShareLink(s) {
+  const domains = s.domains.split('\n').map(d => d.trim().toLowerCase()).filter(Boolean);
   const p = new URLSearchParams();
   p.set('type', 'masterdns');
-  p.set('domain', domains[0]);
-  p.set('method', method);
-  if (key) p.set('key', key);
-  p.set('base_encode', baseEncode);
-  p.set('protocol', protocol);
-  if (resolvers.length > 0) p.set('resolvers', resolvers.join(','));
-  p.set('listen', listenIp + ':' + listenPort);
+  p.set('domain', domains[0] || '');
+  p.set('method', s.method);
+  if (s.key) p.set('key', s.key);
+  p.set('base_encode', s.baseEncode);
+  p.set('protocol', s.protocol);
+  const resolvers = s.resolvers.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+  if (resolvers.length) p.set('resolvers', resolvers.join(','));
+  p.set('listen', s.listenIp + ':' + s.listenPort);
   return 'masterdns://config?' + p.toString();
 }
 
-function handleGenerate() {
-  if (!validate()) return;
-  els.tomlOutput.textContent = buildToml();
-  els.resolversOutput.textContent = buildResolversText();
-  els.linkOutput.textContent = buildShareLink();
-
-  els.emptyHint.classList.add('hidden');
-  [els.tomlCard, els.resolversCard, els.linkCard].forEach(c => c.classList.remove('hidden'));
-  [els.tomlCard, els.resolversCard, els.linkCard].forEach(c => { c.style.animation = 'none'; void c.offsetHeight; c.style.animation = ''; });
-
-  showToast(t('toast_generated'));
-  els.tomlCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+/* ========== LIVE PREVIEW ========== */
+function updateLivePreview() {
+  const s = collectState();
+  const el = $('#livePreview');
+  if (!el) return;
+  try {
+    el.textContent = s.mode === 'client' ? buildClientToml(s) : buildServerToml(s);
+  } catch (e) { el.textContent = '# error'; }
 }
 
-function handleReset() {
-  els.domains.value = '';
-  els.protocolType.value = 'SOCKS5';
-  els.encryptionMethod.value = '1';
-  els.encryptionKey.value = '';
-  els.baseEncodeData.value = 'true';
-  els.listenIp.value = '127.0.0.1';
-  els.listenPort.value = '18000';
-  els.socks5Auth.value = 'false';
-  els.socks5User.value = 'master_dns_vpn';
-  els.socks5Pass.value = 'master_dns_vpn';
-  els.resolvers.value = '';
-  els.emptyHint.classList.remove('hidden');
-  [els.tomlCard, els.resolversCard, els.linkCard].forEach(c => c.classList.add('hidden'));
-  updateKeyRequirement();
-  showToast(t('toast_reset'));
+/* ========== KEY REQ ========== */
+function updateKeyReq() {
+  const m = parseInt($('#f_method').value, 10);
+  $('#keyReq').style.display = m === 0 ? 'none' : 'inline';
 }
 
-function copyText(text, labelKey) {
-  if (!text) return;
-  navigator.clipboard.writeText(text).then(() => showToast(t(labelKey))).catch(() => {
-    const ta = document.createElement('textarea');
-    ta.value = text; document.body.appendChild(ta); ta.select();
-    document.execCommand('copy'); document.body.removeChild(ta);
-    showToast(t(labelKey));
+/* ========== RESOLVER ANALYZER ========== */
+function analyzeResolvers(text) {
+  const lines = text.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+  const r = { valid: [], invalid: [], duplicates: [], privateIPs: [], publicIPs: [], bySubnet: {}, total: lines.length };
+  const ipRx = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
+  const cidrRx = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\/(\d{1,2})$/;
+  const seen = new Set();
+  lines.forEach((line, i) => {
+    let entry = line, port = null;
+    if (entry.includes(':') && !entry.includes('/')) {
+      const parts = entry.split(':');
+      if (parts.length === 2) { entry = parts[0]; port = parseInt(parts[1], 10); }
+    }
+    if (!ipRx.test(entry) && !cidrRx.test(entry)) {
+      r.invalid.push({ line: i + 1, content: line, reason: 'Invalid format' });
+      return;
+    }
+    if (port !== null && (isNaN(port) || port < 1 || port > 65535)) {
+      r.invalid.push({ line: i + 1, content: line, reason: 'Invalid port' });
+      return;
+    }
+    if (seen.has(entry)) { r.duplicates.push({ line: i + 1, content: line }); return; }
+    seen.add(entry);
+    const oct = entry.replace(/\/\d+$/, '').split('.').map(Number);
+    const isPriv = oct[0] === 10 || oct[0] === 127 || (oct[0] === 172 && oct[1] >= 16 && oct[1] <= 31)
+      || (oct[0] === 192 && oct[1] === 168) || (oct[0] === 169 && oct[1] === 254);
+    if (isPriv) r.privateIPs.push({ line: i + 1, content: line });
+    else r.publicIPs.push(entry);
+    const sub = oct.slice(0, 3).join('.');
+    r.bySubnet[sub] = (r.bySubnet[sub] || 0) + 1;
+    r.valid.push(line);
+  });
+  let score = 100;
+  score -= r.invalid.length * 5;
+  score -= r.duplicates.length * 3;
+  if (r.publicIPs.length < 5) score -= (5 - r.publicIPs.length) * 8;
+  if (Object.keys(r.bySubnet).length < 3 && r.valid.length > 5) score -= 15;
+  score -= r.privateIPs.length * 2;
+  r.score = Math.max(0, Math.min(100, score));
+  return r;
+}
+
+function renderAnalyzer() {
+  const s = collectState();
+  const r = analyzeResolvers(s.resolvers);
+  const container = $('#analyzer');
+  const color = r.score >= 80 ? 'var(--ok)' : r.score >= 50 ? 'var(--warn)' : 'var(--err)';
+  let issues = '';
+  if (r.invalid.length) issues += `<div class="issue err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><div class="it"><strong>${r.invalid.length} invalid:</strong> ${r.invalid.slice(0, 3).map(x => `<span class="in">Line ${x.line}: ${x.content} — ${x.reason}</span>`).join('')}</div></div>`;
+  if (r.duplicates.length) issues += `<div class="issue warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><div class="it"><strong>${r.duplicates.length} duplicates</strong> — remove to avoid redundant queries.</div></div>`;
+  if (r.privateIPs.length) issues += `<div class="issue warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><div class="it"><strong>${r.privateIPs.length} private IPs</strong> — these only work on your local network.</div></div>`;
+  if (r.publicIPs.length > 0 && r.publicIPs.length < 5) issues += `<div class="issue warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 2"/></svg><div class="it"><strong>Only ${r.publicIPs.length} public resolvers</strong> — recommend at least 5 for reliability.</div></div>`;
+  if (Object.keys(r.bySubnet).length < 3 && r.valid.length > 5) issues += `<div class="issue warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg><div class="it"><strong>Low subnet diversity</strong> — resolvers span only ${Object.keys(r.bySubnet).length} subnet(s).</div></div>`;
+  if (issues === '') issues = `<div class="issue ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><div class="it"><strong>All checks passed!</strong> Your resolver list looks healthy.</div></div>`;
+  container.innerHTML = `
+    <div class="score-bar">
+      <span class="lbl">Quality</span>
+      <div class="bar"><div class="fill" style="width:${r.score}%;background:${color}"></div></div>
+      <span class="val" style="color:${color}">${r.score}/100</span>
+    </div>
+    <div class="issues">${issues}</div>
+  `;
+  container.classList.add('show');
+}
+
+/* ========== MAIN GENERATE ========== */
+function generate() {
+  const s = collectState();
+  if (!validate(s)) return;
+  lastGeneratedData = s;
+  lastGeneratedToml = s.mode === 'client' ? buildClientToml(s) : buildServerToml(s);
+
+  const inUrlHash = encodeStateForUrl(s);
+  if (inUrlHash) history.replaceState(null, '', '#' + inUrlHash);
+
+  $('#emptyHint').classList.add('hidden');
+  $('#outCard').classList.remove('hidden');
+  renderOutput();
+  toast(t('toast_generated'));
+  $('#outCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderOutput() {
+  if (!lastGeneratedData) return;
+  const s = lastGeneratedData;
+  const box = $('#outContent');
+  const qrBox = $('#qrBox');
+  qrBox.classList.add('hidden');
+  box.parentElement.classList.remove('hidden');
+
+  let content = '', title = '', filename = '';
+
+  switch (currentFormat) {
+    case 'toml':
+      content = s.mode === 'client' ? buildClientToml(s) : buildServerToml(s);
+      title = s.mode === 'client' ? 'client_config.toml' : 'server_config.toml';
+      filename = title; break;
+    case 'json':
+      content = buildJSON(s);
+      title = s.mode === 'client' ? 'client_config.json' : 'server_config.json';
+      filename = title; break;
+    case 'yaml':
+      content = buildYAML(s);
+      title = s.mode === 'client' ? 'client_config.yaml' : 'server_config.yaml';
+      filename = title; break;
+    case 'sh':
+      content = buildShell(s); title = 'start.sh'; filename = 'start.sh'; break;
+    case 'bat':
+      content = buildBat(s); title = 'start.bat'; filename = 'start.bat'; break;
+    case 'resolvers':
+      content = buildResolvers(s); title = 'client_resolvers.txt'; filename = title; break;
+    case 'link':
+      content = buildShareLink(s); title = 'Share Link'; filename = 'share.txt'; break;
+    case 'qr':
+      title = 'QR Code';
+      box.textContent = '';
+      box.parentElement.classList.add('hidden');
+      qrBox.classList.remove('hidden');
+      renderQR(buildShareLink(s));
+      $('#outTitle').textContent = title;
+      return;
+  }
+
+  box.textContent = content;
+  $('#outTitle').textContent = title;
+  box.dataset.filename = filename;
+}
+
+function renderQR(text) {
+  const holder = $('#qrCanvasHolder');
+  holder.innerHTML = '';
+  if (typeof QRCode === 'undefined') {
+    holder.innerHTML = '<p style="color:var(--err);font-size:.8rem">QR library not loaded (offline?).</p>';
+    return;
+  }
+  const canvas = document.createElement('canvas');
+  holder.appendChild(canvas);
+  QRCode.toCanvas(canvas, text, { width: 256, margin: 2, color: { dark: '#050810', light: '#ffffff' } }, err => {
+    if (err) holder.innerHTML = '<p style="color:var(--err);font-size:.8rem">QR generation failed.</p>';
   });
 }
 
-function downloadFile(filename, content) {
+/* ========== URL STATE ========== */
+function encodeStateForUrl(s) {
+  try {
+    const compact = { ...s };
+    if (!compact.key) delete compact.key;
+    const json = JSON.stringify(compact);
+    const b64 = btoa(unescape(encodeURIComponent(json)));
+    if (b64.length > 6000) { toast(t('toast_url_too_long'), 'warn'); return ''; }
+    return 'cfg=' + b64;
+  } catch (e) { return ''; }
+}
+
+function decodeStateFromUrl() {
+  try {
+    const hash = location.hash.slice(1);
+    if (!hash.startsWith('cfg=')) return null;
+    const b64 = hash.slice(4);
+    const json = decodeURIComponent(escape(atob(b64)));
+    return JSON.parse(json);
+  } catch (e) { return null; }
+}
+
+/* ========== COPY/DOWNLOAD ========== */
+async function copyText(text, msg = null) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(msg || t('toast_copied'));
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    toast(msg || t('toast_copied'));
+  }
+}
+
+function download(filename, content) {
   const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = filename;
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  showToast(t('toast_downloaded'));
+  toast(t('toast_downloaded'));
 }
 
-/* ---------- Events ---------- */
-els.generateBtn.addEventListener('click', handleGenerate);
-els.resetBtn.addEventListener('click', handleReset);
-$('copyTomlBtn').addEventListener('click', () => copyText(els.tomlOutput.textContent, 'toast_copied'));
-$('downloadTomlBtn').addEventListener('click', () => downloadFile('client_config.toml', els.tomlOutput.textContent));
-$('copyResolversBtn').addEventListener('click', () => copyText(els.resolversOutput.textContent, 'toast_copied'));
-$('downloadResolversBtn').addEventListener('click', () => downloadFile('client_resolvers.txt', els.resolversOutput.textContent));
-$('copyLinkBtn').addEventListener('click', () => copyText(els.linkOutput.textContent, 'toast_copied'));
+/* ========== PRESETS ========== */
+const PRESETS = {
+  mobile: { window: 300, dup: 3, sdup: 3, mtuMax: 120, mtuMin: 38 },
+  desktop: { window: 600, dup: 2, sdup: 2, mtuMax: 150, mtuMin: 38 },
+  vps: { window: 1200, dup: 2, sdup: 2, mtuMax: 512, mtuMin: 38 },
+  slow: { window: 200, dup: 5, sdup: 5, mtuMax: 100, mtuMin: 38 },
+  latency: { window: 400, dup: 4, sdup: 4, mtuMax: 120, mtuMin: 38 },
+  speed: { window: 1600, dup: 1, sdup: 1, mtuMax: 512, mtuMin: 38 }
+};
 
-/* ---------- Init ---------- */
-(function init() {
-  const savedLang = localStorage.getItem('mdg-lang') || 'fa';
-  setLang(savedLang);
+function applyPreset(name) {
+  const p = PRESETS[name];
+  if (!p) return;
+  if ($('#f_window')) $('#f_window').value = p.window;
+  if ($('#f_dup')) $('#f_dup').value = p.dup;
+  if ($('#f_sdup')) $('#f_sdup').value = p.sdup;
+  if ($('#f_mtu_max')) $('#f_mtu_max').value = p.mtuMax;
+  if ($('#f_mtu_min')) $('#f_mtu_min').value = p.mtuMin;
+  toast('Preset: ' + name);
+  updateLivePreview();
+}
 
-  const savedTheme = localStorage.getItem('mdg-theme') || 'auto';
-  applyTheme(savedTheme);
+/* ========== PROFILES ========== */
+const PROFILES_KEY = 'mdg-profiles';
 
-  updateKeyRequirement();
-})();
+function getProfiles() {
+  try { return JSON.parse(localStorage.getItem(PROFILES_KEY) || '{}'); } catch { return {}; }
+}
+
+function renderProfiles() {
+  const list = $('#profilesList');
+  if (!list) return;
+  const profiles = getProfiles();
+  const names = Object.keys(profiles);
+  if (names.length === 0) {
+    list.innerHTML = `<span style="font-size:.74rem;color:var(--tx-f)">${t('toast_no_profiles')}</span>`;
+    return;
+  }
+  list.innerHTML = names.map(n => `
+    <span class="profile-chip" data-name="${n.replace(/"/g, '&quot;')}">
+      ${n}
+      <button class="x" data-del="${n.replace(/"/g, '&quot;')}" title="Delete">×</button>
+    </span>
+  `).join('');
+  list.querySelectorAll('.profile-chip').forEach(chip => {
+    chip.addEventListener('click', e => {
+      if (e.target.classList.contains('x')) return;
+      const name = chip.dataset.name;
+      const p = getProfiles()[name];
+      if (p) { applyState(p); toast(t('toast_profile_loaded')); }
+    });
+  });
+  list.querySelectorAll('.x').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const name = btn.dataset.del;
+      const profiles = getProfiles();
+      delete profiles[name];
+      localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
+      renderProfiles();
+      toast(t('toast_profile_deleted'));
+    });
+  });
+}
+
+/* ========== MODAL ========== */
+function openModal(id) { $('#' + id).classList.add('show'); }
+function closeModal(id) { $('#' + id).classList.remove('show'); }
+window.closeModal = closeModal;
+
+/* ========== RESET ========== */
+function resetForm() {
+  $('#f_domains').value = '';
+  if ($('#f_protocol')) $('#f_protocol').value = 'SOCKS5';
+  if ($('#f_server_ip')) $('#f_server_ip').value = '0.0.0.0';
+  $('#f_method').value = '1';
+  $('#f_base').value = 'true';
+  $('#f_key').value = '';
+  if ($('#f_listen_ip')) $('#f_listen_ip').value = '127.0.0.1';
+  if ($('#f_listen_port')) $('#f_listen_port').value = '18000';
+  if ($('#f_auth')) $('#f_auth').value = 'false';
+  if ($('#f_user')) $('#f_user').value = 'master_dns_vpn';
+  if ($('#f_pass')) $('#f_pass').value = 'master_dns_vpn';
+  $('#f_bal').value = '9';
+  $('#f_window').value = '600';
+  $('#f_dup').value = '2';
+  $('#f_sdup').value = '2';
+  $('#f_mtu_max').value = '150';
+  $('#f_mtu_min').value = '38';
+  if ($('#f_resolvers')) $('#f_resolvers').value = '';
+  $('#analyzer').classList.remove('show');
+  $('#outCard').classList.add('hidden');
+  $('#emptyHint').classList.remove('hidden');
+  history.replaceState(null, '', location.pathname);
+  lastGeneratedData = null;
+  updateKeyReq();
+  updateLivePreview();
+  toast(t('toast_reset'));
+}
+
+/* ========== RANDOMIZE ========== */
+function randomize() {
+  const domains = ['demo-' + Math.random().toString(36).slice(2, 8) + '.example.com',
+    'v2.demo-' + Math.random().toString(36).slice(2, 6) + '.example.com'];
+  $('#f_domains').value = domains.join('\n');
+  $('#f_method').value = String(1 + Math.floor(Math.random() * 5));
+  const keyLen = 32;
+  let key = '';
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  for (let i = 0; i < keyLen; i++) key += chars[Math.floor(Math.random() * chars.length)];
+  $('#f_key').value = key;
+  applyPreset(['mobile', 'desktop', 'vps', 'slow', 'latency', 'speed'][Math.floor(Math.random() * 6)]);
+  if ($('#f_resolvers')) {
+    const resolvers = ['1.1.1.1', '1.0.0.1', '8.8.8.8', '8.8.4.4', '9.9.9.9', '208.67.222.222', '94.140.14.14', '185.228.168.9'];
+    $('#f_resolvers').value = resolvers.slice(0, 4 + Math.floor(Math.random() * 4)).join('\n');
+  }
+  updateKeyReq();
+  updateLivePreview();
+  toast('Random config ready!');
+}
+
+/* ========== EASTER EGG ========== */
+let eggBuffer = '';
+document.addEventListener('keypress', e => {
+  if (e.target.matches('input, textarea, select')) return;
+  eggBuffer = (eggBuffer + e.key.toLowerCase()).slice(-9);
+  if (eggBuffer === 'masterdns') {
+    eggBuffer = '';
+    triggerEgg();
+  }
+});
+
+function triggerEgg() {
+  const overlay = $('#eggOverlay');
+  overlay.classList.add('show');
+  // Confetti
+  const colors = ['#38bdf8', '#818cf8', '#c084fc', '#34d399', '#fbbf24', '#f87171'];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDelay = (Math.random() * 0.5) + 's';
+    c.style.animationDuration = (2 + Math.random() * 2) + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 5000);
+  }
+  setTimeout(() => overlay.classList.remove('show'), 3500);
+  // Unlock halloween theme on Easter egg
+  if (!localStorage.getItem('mdg-egg')) {
+    localStorage.setItem('mdg-egg', '1');
+  }
+}
+
+/* ========== HELP ========== */
+$('#helpBtn')?.addEventListener('click', () => openModal('helpModal'));
+
+/* ========== EVENT BINDINGS ========== */
+function init() {
+  // Language
+  $$('#langGroup button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+  // Theme
+  $$('#themeGroup button').forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.themeBtn)));
+  // Mode tabs
+  $$('.mode-tab').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+  // Format tabs
+  $$('#outTabs button').forEach(b => b.addEventListener('click', () => setFormat(b.dataset.fmt)));
+  // Presets
+  $$('[data-preset]').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+  // Collapse toggle
+  $$('[data-toggle]').forEach(btn => btn.addEventListener('click', e => {
+    e.stopPropagation();
+    btn.closest('.card').classList.toggle('collapsed');
+  }));
+  // Key show/hide
+  $('#toggleKey')?.addEventListener('click', () => {
+    const inp = $('#f_key');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  });
+  // Generate / Reset / Random
+  $('#genBtn').addEventListener('click', generate);
+  $('#resetBtn').addEventListener('click', resetForm);
+  $('#randomBtn').addEventListener('click', randomize);
+  // Analyze
+  $('#analyzeBtn')?.addEventListener('click', renderAnalyzer);
+  // Add public resolvers
+  $('#addPublicBtn')?.addEventListener('click', () => {
+    const textarea = $('#f_resolvers');
+    const current = textarea.value.trim();
+    const publicList = ['1.1.1.1', '1.0.0.1', '8.8.8.8', '8.8.4.4', '9.9.9.9', '208.67.222.222', '94.140.14.14', '185.228.168.9', '76.76.2.0', '76.76.10.0'];
+    const existing = new Set(current.split('\n').map(l => l.trim()).filter(Boolean));
+    const toAdd = publicList.filter(p => !existing.has(p));
+    if (toAdd.length === 0) { toast('All public resolvers already added.', 'warn'); return; }
+    textarea.value = (current ? current + '\n' : '') + toAdd.join('\n');
+    toast('Added ' + toAdd.length + ' public resolvers.');
+    updateLivePreview();
+  });
+  // Copy / Download
+  $('#copyBtn').addEventListener('click', () => copyText($('#outContent').textContent));
+  $('#downloadBtn').addEventListener('click', () => {
+    const box = $('#outContent');
+    download(box.dataset.filename || 'config.txt', box.textContent);
+  });
+  // Share URL
+  $('#shareUrlBtn').addEventListener('click', () => {
+    if (!lastGeneratedData) return;
+    const encoded = encodeStateForUrl(lastGeneratedData);
+    if (!encoded) return;
+    const url = location.origin + location.pathname + '#' + encoded;
+    copyText(url, t('toast_url_copied'));
+  });
+  // Save profile
+  $('#saveProfileBtn').addEventListener('click', () => {
+    $('#profileNameInput').value = '';
+    openModal('saveProfileModal');
+    setTimeout(() => $('#profileNameInput').focus(), 100);
+  });
+  $('#confirmSaveProfile').addEventListener('click', () => {
+    const name = $('#profileNameInput').value.trim();
+    if (!name) return;
+    const profiles = getProfiles();
+    profiles[name] = collectState();
+    localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
+    closeModal('saveProfileModal');
+    renderProfiles();
+    toast(t('toast_profile_saved'));
+  });
+  // Modal close on backdrop
+  $$('.modal').forEach(m => m.addEventListener('click', e => {
+    if (e.target === m) m.classList.remove('show');
+  }));
+  // Live preview on input
+  $$('input, select, textarea').forEach(el => {
+    el.addEventListener('input', updateLivePreview);
+    el.addEventListener('change', updateLivePreview);
+  });
+  // Method → key required
+  $('#f_method').addEventListener('change', updateKeyReq);
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); generate(); }
+    else if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); $('#saveProfileBtn').click(); }
+    else if ((e.ctrlKey || e.metaKey) && e.key === 'r') { e.preventDefault(); resetForm(); }
+    else if (e.key === 'Escape') { $$('.modal').forEach(m => m.classList.remove('show')); }
+  });
+  // Init
+  setLang(currentLang);
+  applyTheme(currentTheme);
+  setMode('client');
+  updateFormatTabs();
+  updateKeyReq();
+  updateLivePreview();
+  renderProfiles();
+
+  // Restore state from URL
+  const urlState = decodeStateFromUrl();
+  if (urlState) {
+    applyState(urlState);
+    toast('Config loaded from URL');
+  }
+
+  // PWA SW registration
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+}
+
+// Wait for QR library to load before renderOutput can use it
+document.addEventListener('DOMContentLoaded', () => {
+  // Ensure QRCode lib loaded (deferred)
+  const check = setInterval(() => {
+    if (typeof QRCode !== 'undefined' || !document.querySelector('script[src*="qrcode"]')) {
+      clearInterval(check);
+    }
+  }, 100);
+});
+
+init();
 </script>
 </body>
 </html>
