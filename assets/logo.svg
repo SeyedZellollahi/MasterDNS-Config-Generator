@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="lg" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#38BDF8"/>
+      <stop offset="0.5" stop-color="#818CF8"/>
+      <stop offset="1" stop-color="#C084FC"/>
+    </linearGradient>
+    <linearGradient id="lg2" x1="40" y1="88" x2="88" y2="40" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#38BDF8" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#C084FC" stop-opacity="0.2"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer hexagon -->
+  <path d="M64 6L112.5 35V93L64 122L15.5 93V35L64 6Z" stroke="url(#lg)" stroke-width="4.5" fill="url(#lg2)"/>
+  <!-- Inner signal waves -->
+  <path d="M40 64C40 50.7452 50.7452 40 64 40C77.2548 40 88 50.7452 88 64" stroke="url(#lg)" stroke-width="3.6" stroke-linecap="round" opacity="0.9"/>
+  <path d="M28 64C28 44.1178 44.1178 28 64 28C83.8822 28 100 44.1178 100 64" stroke="url(#lg)" stroke-width="2.6" stroke-linecap="round" opacity="0.45"/>
+  <!-- Shield lock core -->
+  <rect x="54" y="56" width="20" height="20" rx="5" fill="url(#lg)" opacity="0.95"/>
+  <circle cx="64" cy="67" r="3.6" fill="#050810"/>
+  <path d="M57 67H71" stroke="#050810" stroke-width="2.8" stroke-linecap="round"/>
+  <!-- Bottom dot -->
+  <circle cx="64" cy="96" r="4.4" fill="url(#lg)"/>
+  <circle cx="64" cy="96" r="9" stroke="url(#lg)" stroke-width="2" opacity="0.35"/>
+</svg>
